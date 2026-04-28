@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #121414; color: #f2ca50; font-family: 'Newsreader', serif; display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+        .loader-content { text-align: center; max-width: 400px; }
+        .fact { font-style: italic; font-size: 1.2rem; min-height: 4rem; margin-bottom: 2rem; opacity: 0; }
+        .progress-bar { width: 200px; height: 1px; background: #4d4635; margin: 0 auto; position: relative; }
+        .progress-fill { position: absolute; left: 0; top: 0; height: 100%; background: #f2ca50; width: 0%; }
+        .branding { font-size: 0.8rem; letter-spacing: 0.3em; uppercase; margin-top: 2rem; color: #d4af37; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+</head>
+<body>
+    <div class="loader-content">
+        <div id="fact" class="fact">Initialising Pharmacopoeia...</div>
+        <div class="progress-bar"><div id="fill" class="progress-fill"></div></div>
+        <div class="branding">Apothecary Core v.1.8.92</div>
+    </div>
+
+    <script>
+        const facts = [
+            "The liver metabolizes over 90% of pharmaceutical agents.",
+            "Substance half-life determines the temporal risk window.",
+            "Metabolic traffic jams occur when enzymes are saturated.",
+            "The dose makes the poison. — Paracelsus",
+            "Consulting the 19th-century clinical archives..."
+        ];
+
+        let currentFact = 0;
+        const factEl = document.getElementById('fact');
+
+        function rotateFact() {
+            anime({
+                targets: factEl,
+                opacity: [0, 1],
+                translateY: [10, 0],
+                duration: 1000,
+                easing: 'easeOutQuad',
+                complete: () => {
+                    setTimeout(() => {
+                        anime({
+                            targets: factEl,
+                            opacity: 0,
+                            translateY: -10,
+                            duration: 1000,
+                            easing: 'easeInQuad',
+                            complete: () => {
+                                currentFact = (currentFact + 1) % facts.length;
+                                factEl.innerText = facts[currentFact];
+                                rotateFact();
+                            }
+                        });
+                    }, 3000);
+                }
+            });
+        }
+
+        anime({
+            targets: '#fill',
+            width: '100%',
+            duration: 8000,
+            easing: 'linear',
+            complete: () => {
+                window.location.href = '/dashboard';
+            }
+        });
+
+        rotateFact();
+    </script>
+</body>
+</html>

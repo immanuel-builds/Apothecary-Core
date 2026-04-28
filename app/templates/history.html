@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Apothecary Journal{% endblock %}
+{% block content %}
+<header class="mb-12 border-b border-outline-variant pb-6 flex justify-between items-end">
+    <div>
+        <h1 class="text-4xl font-serif text-on-surface">Apothecary Journal</h1>
+        <p class="text-on-surface-variant italic mt-unit">Your personal chronicles of pharmacological research.</p>
+    </div>
+</header>
+
+<div class="space-y-6">
+    {% for h in histories %}
+    <div class="bg-surface-container border border-outline-variant p-6 rounded-lg group hover:bg-surface-container-high transition-all">
+        <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center gap-4">
+                <span class="material-symbols-outlined text-primary-container">
+                    {% if h.action_type == 'analysis' %}science{% elif h.action_type == 'simulation' %}history{% else %}medical_services{% endif %}
+                </span>
+                <div>
+                    <h3 class="font-serif text-lg text-on-surface capitalize">{{ h.action_type }} Protocol</h3>
+                    <p class="text-[10px] text-outline uppercase tracking-widest">{{ h.timestamp.strftime('%d %b %Y, %H:%M GMT') }}</p>
+                </div>
+            </div>
+            <button class="text-[10px] uppercase text-outline group-hover:text-primary transition-colors">Recall Details</button>
+        </div>
+        <div class="bg-stone-950/30 p-4 rounded text-sm text-on-surface-variant italic font-serif">
+            {{ h.details }}
+        </div>
+    </div>
+    {% else %}
+    <div class="p-20 text-center border-2 border-dashed border-outline-variant rounded-lg">
+        <p class="text-outline italic font-serif">No entries found in the current ledger.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

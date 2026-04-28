@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block title %}Apothecary Core - Simulation Mode{% endblock %}
+
+{% block head %}
+<style>
+    .custom-slider::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; background:#d4af37; cursor:pointer; border-radius:2px; border:2px solid #1a1a1a; }
+    .custom-slider::-moz-range-thumb { width:16px; height:16px; background:#d4af37; cursor:pointer; border-radius:2px; border:2px solid #1a1a1a; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pt-8 pb-12 px-margin-page max-w-container-max mx-auto">
+
+    <div class="mb-stack-lg">
+        <h1 class="font-h1 text-h1 text-primary-container mb-2">Simulation Mode</h1>
+        <p class="font-body-lg text-body-lg text-outline max-w-2xl italic">Temporal exploration of chemical toxicity and metabolic clearance over an extended research window.</p>
+    </div>
+
+    <div class="grid grid-cols-12 gap-gutter">
+
+        <!-- Controls Column -->
+        <div class="col-span-12 lg:col-span-4 flex flex-col gap-gutter">
+
+            <!-- Temporal Controls -->
+            <section class="relative bg-surface-container-low border border-outline-variant p-gutter rounded-lg overflow-hidden">
+                <div class="parchment-overlay absolute inset-0"></div>
+                <div class="relative z-10">
+                    <h2 class="font-h3 text-h3 text-on-surface-variant mb-gutter flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">history</span>
+                        Temporal Controls
+                    </h2>
+
+                    <div class="space-y-4 mb-6">
+                        <div>
+                            <label class="font-label-caps text-label-caps text-outline block mb-2">Select Primary Compound</label>
+                            <select id="sim-compound" class="w-full bg-surface-container-lowest border-b border-outline-variant p-2 text-on-surface outline-none focus:border-primary-container bg-transparent">
+                                <option value="">Select compound...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-stack-lg">
+                        <div class="flex justify-between mb-2">
+                            <span class="font-label-caps text-label-caps text-outline">Dosage (mg)</span>
+                            <span class="font-label-caps text-label-caps text-primary" id="dose-label">100</span>
+                        </div>
+                        <input id="dose-slider" class="w-full h-1 bg-outline-variant rounded-lg appearance-none cursor-pointer custom-slider" max="500" min="10" type="range" value="100">
+                    </div>
+
+                    <div class="mb-stack-lg">
+                        <div class="flex justify-between mb-2">
+                            <span class="font-label-caps text-label-caps text-outline">T+ Shift (hrs)</span>
+                            <span class="font-label-caps text-label-caps text-primary" id="time-label">0</span>
+                        </div>
+                        <input id="time-slider" class="w-full h-1 bg-outline-variant rounded-lg appearance-none cursor-pointer custom-slider" max="48" min="0" type="range" value="0">
+                        <p class="mt-4 font-body-md text-body-md text-on-surface italic border-l-2 border-primary-container pl-4 text-sm" id="sim-status-text">
+                            Configure parameters and execute scenario.
+                        </p>
+                    </div>
+
+                    <div class="space-y-4 mb-6">
+                        <div class="flex items-center justify-between p-3 border border-outline-variant bg-surface-dim">
+                            <span class="font-label-caps text-label-caps">Simulation Speed</span>
+                            <span class="font-serif text-primary">1.5x</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 border border-outline-variant bg-surface-dim">
+                            <span class="font-label-caps text-label-caps">Resolution</span>
+                            <span class="font-serif text-primary">0.1ms</span>
+                        </div>
+                    </div>
+
+                    <button onclick="runSimulation()" class="w-full bg-primary-container text-on-primary-container py-3 font-label-caps text-label-caps hover:brightness-110 active:scale-[0.98] transition-all">
+                        EXECUTE SCENARIO
+                    </button>
+                </div>
+            </section>
+
+            <!-- Organ Load -->
+            <section class="relative bg-surface-container-low border border-outline-variant p-gutter rounded-lg">
+                <div class="parchment-overlay absolute inset-0"></div>
+                <div class="relative z-10">
+                    <h2 class="font-h3 text-h3 text-on-surface-variant mb-6">Organ Load</h2>
+                    <div class="space-y-8" id="organ-load-bars">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-label-caps text-label-caps text-on-surface">Liver (Hepatic)</span>
+                                <span class="font-label-caps text-label-caps text-primary" id="liver-pct">--</span>
+                            </div>
+                            <div class="w-full bg-outline-variant h-2 overflow-hidden">
+                                <div id="liver-bar" class="bg-primary h-full transition-all duration-700" style="width:0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-label-caps text-label-caps text-on-surface">Kidney (Renal)</span>
+                                <span class="font-label-caps text-label-caps text-secondary" id="kidney-pct">--</span>
+                            </div>
+                            <div class="w-full bg-outline-variant h-2 overflow-hidden">
+                                <div id="kidney-bar" class="bg-secondary h-full transition-all duration-700" style="width:0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-label-caps text-label-caps text-on-surface">Heart (Cardiac)</span>
+                                <span class="font-label-caps text-label-caps text-on-surface-variant" id="heart-pct">--</span>
+                            </div>
+                            <div class="w-full bg-outline-variant h-2 overflow-hidden">
+                                <div id="heart-bar" class="bg-outline h-full transition-all duration-700" style="width:0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Chart Area -->
+        <div class="col-span-12 lg:col-span-8">
+            <section class="relative bg-surface-container-low border border-outline-variant rounded-lg h-full min-h-[500px] overflow-hidden">
+                <div class="parchment-overlay absolute inset-0"></div>
+                <div class="absolute top-gutter left-gutter z-10">
+                    <h2 class="font-h3 text-h3 text-on-surface-variant">Concentration Curves</h2>
+                    <span class="font-label-caps text-label-caps text-outline">Plasma level vs. Absorption Rate</span>
+                </div>
+
+                <div class="absolute inset-0 flex items-end p-gutter pt-24" id="chart-area">
+                    <!-- Default SVG placeholder -->
+                    <svg class="w-full h-3/4 overflow-visible" viewBox="0 0 800 400">
+                        <line stroke="#4d4635" stroke-dasharray="4" x1="0" x2="800" y1="0" y2="0"/>
+                        <line stroke="#4d4635" stroke-dasharray="4" x1="0" x2="800" y1="100" y2="100"/>
+                        <line stroke="#4d4635" stroke-dasharray="4" x1="0" x2="800" y1="200" y2="200"/>
+                        <line stroke="#4d4635" stroke-dasharray="4" x1="0" x2="800" y1="300" y2="300"/>
+                        <path d="M0 400 Q 150 100, 300 150 T 600 250 T 800 350" fill="none" stroke="#f2ca50" stroke-width="3" opacity="0.3"/>
+                        <text fill="#99907c" x="10" y="390" font-size="12" font-family="Inter">Run a simulation to view concentration curves</text>
+                    </svg>
+                </div>
+
+                <div class="absolute top-gutter right-gutter z-10 flex flex-col gap-2">
+                    <div class="flex items-center gap-2 bg-surface-container-high/50 backdrop-blur px-3 py-1 border border-outline-variant">
+                        <div class="w-3 h-3 bg-primary"></div>
+                        <span class="font-label-caps text-label-caps text-on-surface">Main Compound</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-surface-container-high/50 backdrop-blur px-3 py-1 border border-outline-variant">
+                        <div class="w-3 h-3 bg-secondary"></div>
+                        <span class="font-label-caps text-label-caps text-on-surface">Metabolites</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Analysis Cards Bento -->
+        <div class="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-gutter mt-unit">
+            <div class="bg-surface-container-high border border-outline-variant p-gutter rounded-lg relative overflow-hidden group">
+                <div class="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <span class="material-symbols-outlined text-[100px]">science</span>
+                </div>
+                <h4 class="font-h3 text-h3 text-primary-container mb-2">Molecular Drift</h4>
+                <p class="font-body-md text-body-md text-outline" id="card-drift">Observation of slight deviation in ionic binding after 12-hour simulation cycle.</p>
+            </div>
+            <div class="bg-surface-container-high border border-outline-variant p-gutter rounded-lg relative overflow-hidden group">
+                <div class="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <span class="material-symbols-outlined text-[100px]">warning</span>
+                </div>
+                <h4 class="font-h3 text-h3 text-primary-container mb-2">Toxicity Alert</h4>
+                <p class="font-body-md text-body-md text-outline" id="card-toxicity">Run a simulation to view projected hepatic concentration thresholds.</p>
+            </div>
+            <div class="bg-surface-container-high border border-outline-variant p-gutter rounded-lg relative overflow-hidden group">
+                <div class="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <span class="material-symbols-outlined text-[100px]">insights</span>
+                </div>
+                <h4 class="font-h3 text-h3 text-primary-container mb-2">Efficiency Ratio</h4>
+                <p class="font-body-md text-body-md text-outline" id="card-efficiency">Simulated efficacy vs. cost analysis will display here after scenario execution.</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const r = await SmartCache.fetch('/substances');
+        const subs = await r.json();
+        const sel = document.getElementById('sim-compound');
+        subs.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; sel.appendChild(o); });
+
+        document.getElementById('dose-slider').addEventListener('input', e => document.getElementById('dose-label').textContent = e.target.value);
+        document.getElementById('time-slider').addEventListener('input', e => {
+            document.getElementById('time-label').textContent = e.target.value;
+            document.getElementById('sim-status-text').textContent = `Simulating peak metabolic stress at T+${e.target.value} hours in target tissue.`;
+        });
+    });
+
+    async function runSimulation() {
+        const substanceId = document.getElementById('sim-compound').value;
+        if (!substanceId) { alert('Select a compound first.'); return; }
+        const dose = parseInt(document.getElementById('dose-slider').value);
+        const timeShift = parseInt(document.getElementById('time-slider').value);
+
+        const r = await fetch('/simulate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ scenarios: [{ substance_id: substanceId, dose, time_shift: timeShift }] })
+        });
+        const data = await r.json();
+        const sim = data[0];
+        const riskColor = sim.toxicity > 0.7 ? '#ffb4ab' : sim.toxicity > 0.4 ? '#f2ca50' : '#81c784';
+
+        // Update organ bars based on target organ
+        const organ = (sim.target_organ || '').toLowerCase();
+        const liverLoad = organ.includes('liver') ? sim.toxicity * 100 : sim.toxicity * 30;
+        const kidneyLoad = organ.includes('kidney') ? sim.toxicity * 100 : sim.toxicity * 20;
+        const heartLoad = organ.includes('heart') ? sim.toxicity * 100 : sim.toxicity * 10;
+
+        document.getElementById('liver-pct').textContent = liverLoad.toFixed(0) + '%';
+        document.getElementById('liver-bar').style.width = liverLoad + '%';
+        document.getElementById('kidney-pct').textContent = kidneyLoad.toFixed(0) + '%';
+        document.getElementById('kidney-bar').style.width = kidneyLoad + '%';
+        document.getElementById('heart-pct').textContent = heartLoad.toFixed(0) + '%';
+        document.getElementById('heart-bar').style.width = heartLoad + '%';
+
+        // Update cards
+        document.getElementById('card-toxicity').textContent = `${sim.target_organ || 'Systemic'} concentration at ${(sim.toxicity * 100).toFixed(0)}% load. ${sim.toxicity > 0.7 ? 'Exceeds safe threshold — adjust dosage.' : 'Within manageable range.'}`;
+        document.getElementById('card-drift').textContent = `Ionic binding deviation observed at T+${timeShift} hrs for ${dose}mg dose.`;
+        document.getElementById('card-efficiency').textContent = `Peak plasma at ${sim.timeline.reduce((a,b) => b.concentration > a.concentration ? b : a).hour}h. Half-life clearance ongoing.`;
+
+        drawTimeline(sim.timeline, riskColor);
+    }
+
+    function drawTimeline(data, color) {
+        const area = document.getElementById('chart-area');
+        area.innerHTML = '';
+        const width = area.clientWidth, height = area.clientHeight;
+        const m = { top: 30, right: 20, bottom: 30, left: 40 };
+
+        const svg = d3.select('#chart-area').append('svg').attr('width', width).attr('height', height);
+        const x = d3.scaleLinear().domain([0, d3.max(data, d => d.hour)]).range([m.left, width - m.right]);
+        const y = d3.scaleLinear().domain([0, d3.max(data, d => d.concentration)]).range([height - m.bottom, m.top]);
+
+        svg.append('path').datum(data)
+            .attr('fill', color).attr('fill-opacity', 0.1)
+            .attr('d', d3.area().curve(d3.curveMonotoneX).x(d => x(d.hour)).y0(y(0)).y1(d => y(d.concentration)));
+
+        const path = svg.append('path').datum(data)
+            .attr('fill', 'none').attr('stroke', color).attr('stroke-width', 3)
+            .attr('d', d3.line().curve(d3.curveMonotoneX).x(d => x(d.hour)).y(d => y(d.concentration)));
+
+        const len = path.node().getTotalLength();
+        path.attr('stroke-dasharray', len).attr('stroke-dashoffset', len)
+            .transition().duration(2000).ease(d3.easeLinear).attr('stroke-dashoffset', 0);
+
+        svg.append('g').attr('transform', `translate(0,${height-m.bottom})`).attr('color','#99907c')
+            .call(d3.axisBottom(x).ticks(6).tickFormat(d => `+${d}h`));
+        svg.append('g').attr('transform', `translate(${m.left},0)`).attr('color','#99907c')
+            .call(d3.axisLeft(y).ticks(4));
+
+        const peak = data.reduce((a,b) => b.concentration > a.concentration ? b : a);
+        svg.append('circle').attr('cx', x(peak.hour)).attr('cy', y(peak.concentration)).attr('r', 4).attr('fill', color);
+        svg.append('text').attr('x', x(peak.hour) + 8).attr('y', y(peak.concentration) - 6)
+            .attr('fill', color).attr('font-size', 10).attr('font-family', 'Newsreader').text('Peak Plasma');
+    }
+</script>
+{% endblock %}

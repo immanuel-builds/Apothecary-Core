@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Scholars Archive{% endblock %}
+{% block content %}
+<header class="mb-12">
+    <h1 class="text-4xl font-serif text-on-surface mb-2">Scholars Archive</h1>
+    <p class="text-lg text-on-surface-variant italic text-primary-container">Chronicles of the Great Apothecaries</p>
+</header>
+
+<div id="scholars-grid" class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+    <!-- Loaded via JS -->
+</div>
+
+<!-- Bio Modal -->
+<div id="scholar-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-8 hidden">
+    <div class="absolute inset-0 bg-stone-950/80 backdrop-blur-sm" onclick="closeScholar()"></div>
+    <div id="scholar-scroll" class="bg-[#1a1a1a] border border-outline-variant max-w-2xl w-full max-h-[80vh] overflow-y-auto relative rounded-lg p-12 shadow-2xl">
+        <div class="parchment-overlay opacity-5"></div>
+        <div id="modal-content"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function loadScholars() {
+        const res = await fetch('/api/scholars');
+        const scholars = await res.json();
+        const grid = document.getElementById('scholars-grid');
+
+        grid.innerHTML = scholars.map(s => `
+            <div onclick="openScholar(${JSON.stringify(s).replace(/"/g, '&quot;')})" class="bg-surface-container border border-outline-variant p-8 rounded-lg hover:border-primary-container transition-all cursor-pointer group relative overflow-hidden">
+                <div class="parchment-overlay opacity-5"></div>
+                <span class="text-[10px] uppercase tracking-widest text-outline mb-2 block">${s.field}</span>
+                <h3 class="text-2xl font-serif text-primary mb-2 group-hover:text-primary-container transition-colors">${s.name}</h3>
+                <p class="text-xs text-on-surface-variant italic mb-6">${s.era}</p>
+                <p class="text-sm text-on-surface/70 leading-relaxed">${s.summary}</p>
+            </div>
+        `).join('');
+
+        Animations.animateCards('#scholars-grid > div');
+    }
+
+    function openScholar(s) {
+        const modal = document.getElementById('scholar-modal');
+        const content = document.getElementById('modal-content');
+
+        content.innerHTML = `
+            <span class="text-[10px] uppercase tracking-[0.2em] text-primary mb-2 block">${s.field} • ${s.era}</span>
+            <h2 class="text-4xl font-serif text-primary-container mb-8">${s.name}</h2>
+
+            <div class="space-y-8">
+                <section>
+                    <h4 class="text-xs uppercase text-outline mb-3 tracking-widest">Biography</h4>
+                    <p class="text-lg font-serif italic text-on-surface-variant leading-relaxed border-l-2 border-primary-container/30 pl-6">${s.biography}</p>
+                </section>
+
+                <section>
+                    <h4 class="text-xs uppercase text-outline mb-3 tracking-widest">Key Contributions</h4>
+                    <p class="text-on-surface/80 leading-relaxed">${s.contributions}</p>
+                </section>
+
+                <section class="bg-stone-900/50 p-6 rounded border border-outline-variant/30">
+                    <h4 class="text-xs uppercase text-primary mb-2 tracking-widest">Archival Note</h4>
+                    <p class="text-sm italic text-stone-400 font-serif">${s.fun_fact}</p>
+                </section>
+            </div>
+        `;
+
+        modal.classList.remove('hidden');
+        Animations.animateResult('#scholar-scroll');
+    }
+
+    function closeScholar() {
+        document.getElementById('scholar-modal').classList.add('hidden');
+    }
+
+    loadScholars();
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+/home/jules/.pyenv/versions/3.12.13/lib/python3.12/site-packages/flask_limiter/_extension.py:364: UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+  warnings.warn(
+ * Serving Flask app 'app'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+[33mPress CTRL+C to quit[0m
+ * Restarting with stat
+/home/jules/.pyenv/versions/3.12.13/lib/python3.12/site-packages/flask_limiter/_extension.py:364: UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+  warnings.warn(
+ * Debugger is active!
+ * Debugger PIN: 631-326-424
+127.0.0.1 - - [28/Apr/2026 16:26:03] "GET /register HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:26:03] "GET /static/css/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:26:03] "GET /static/js/philosophy.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:26:03] "GET /static/js/animations.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:26:03] "GET /static/js/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:26:06] "[32mPOST /register HTTP/1.1[0m" 302 -
+127.0.0.1 - - [28/Apr/2026 16:26:06] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:26:06] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:26:06] "[36mGET /static/js/philosophy.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:26:06] "[36mGET /static/js/animations.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:26:06] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:26:08] "[32mPOST /login HTTP/1.1[0m" 302 -
+127.0.0.1 - - [28/Apr/2026 16:26:08] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:26:08] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:26:08] "GET /static/js/simulation.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:26:08] "GET /static/js/lab.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:26:08] "GET /static/js/clinical.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:26:08] "GET /static/js/learn.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:26:08] "GET /static/js/bioscope.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:26:08] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:26:08] "[36mGET /static/js/philosophy.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:26:08] "[36mGET /static/js/animations.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:26:09] "GET /substances HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:27:00] "GET /api/scholars HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:28:27] "GET /register HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:28:27] "GET /static/css/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:28:27] "GET /static/js/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:28:27] "GET /static/js/philosophy.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:28:27] "GET /static/js/animations.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:28:29] "[32mPOST /register HTTP/1.1[0m" 302 -
+127.0.0.1 - - [28/Apr/2026 16:28:29] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:28:29] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:28:29] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:28:29] "[36mGET /static/js/animations.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:28:29] "[36mGET /static/js/philosophy.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:28:31] "[32mPOST /login HTTP/1.1[0m" 302 -
+127.0.0.1 - - [28/Apr/2026 16:28:31] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:28:31] "GET /static/js/lab.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:28:31] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:28:31] "GET /static/js/simulation.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:28:31] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:28:31] "GET /static/js/learn.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:28:31] "GET /static/js/bioscope.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:28:31] "[36mGET /static/js/animations.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:28:31] "GET /static/js/clinical.js HTTP/1.1" 200 -
+127.0.0.1 - - [28/Apr/2026 16:28:31] "[36mGET /static/js/philosophy.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [28/Apr/2026 16:28:32] "GET /substances HTTP/1.1" 200 -

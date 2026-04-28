@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}Apothecary Core - Learn{% endblock %}
+
+{% block head %}
+<style>
+    .parchment-overlay { background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); opacity:0.02; pointer-events:none; }
+    .ledger-line::before { content:''; position:absolute; left:0; top:0; bottom:0; width:1px; background:#4d4635; }
+    .expand-section { max-height:0; overflow:hidden; transition:max-height 0.4s ease; }
+    .expand-section.open { max-height:600px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="relative">
+<div class="parchment-overlay fixed inset-0 z-0 pointer-events-none"></div>
+
+<div class="pt-16 pb-24 px-gutter max-w-container-max mx-auto relative z-10">
+
+    <!-- Scholarly Header -->
+    <div class="max-w-3xl mx-auto mb-stack-lg text-center">
+        <span class="font-label-caps text-label-caps text-primary mb-unit block">Module IV • Advanced Pharmacokinetics</span>
+        <h1 class="font-h1 text-h1 text-on-background mb-stack-sm">The Metabolic Pathways of Alkaloid Derivatives</h1>
+        <p class="font-body-lg text-body-lg text-on-surface-variant italic">A comprehensive study of enzymatic oxidation in historical and contemporary pharmaceutical compounds.</p>
+    </div>
+
+    <div class="max-w-3xl mx-auto space-y-stack-lg">
+
+        <!-- Introduction -->
+        <section>
+            <p class="font-body-lg text-body-lg leading-relaxed mb-stack-md text-on-surface">
+                The resolution of alkaloid structures requires an intimate understanding of the <span class="text-primary-container font-medium border-b border-primary-container/30">Cytochrome P450</span> monooxygenase system. In the context of early apothecary practice, these transformations were observed but seldom quantified at the molecular level. Modern computational modeling allows us to revisit these historical ledger entries with clinical precision.
+            </p>
+            <div class="bg-surface-container-low border border-outline-variant p-stack-md rounded-lg relative overflow-hidden group">
+                <div class="absolute top-0 right-0 p-stack-sm opacity-20">
+                    <span class="material-symbols-outlined text-4xl">experiment</span>
+                </div>
+                <h3 class="font-h3 text-h3 text-primary mb-stack-sm">Historical Context</h3>
+                <p class="font-body-md text-body-md text-on-surface-variant italic">
+                    "The extract of Atropa was noted to lose its potency if left in copper vessels, a phenomenon we now recognize as catalyzed oxidation..." — Dr. Elias Thorne, 1884.
+                </p>
+            </div>
+        </section>
+
+        <!-- Expandable Sections -->
+        <section class="space-y-stack-sm">
+            <div class="bg-surface-container border border-outline-variant rounded-lg overflow-hidden transition-all duration-300">
+                <button onclick="toggleSection(this)" class="w-full flex items-center justify-between p-stack-md hover:bg-surface-container-high transition-colors">
+                    <div class="flex items-center gap-stack-md">
+                        <span class="material-symbols-outlined text-primary">hub</span>
+                        <span class="font-h3 text-h3">Primary Oxidation Pathway</span>
+                    </div>
+                    <span class="material-symbols-outlined transform transition-transform rotate-180">expand_more</span>
+                </button>
+                <div class="expand-section open">
+                    <div class="p-stack-md pt-0 border-t border-outline-variant/30 ledger-line relative pl-12 ml-4 mb-4">
+                        <div class="space-y-stack-md mt-4">
+                            <p class="font-body-md text-body-md text-on-surface">
+                                The pathway initiates with the hydroxylation of the carbon-12 position. This creates a highly reactive intermediate that serves as a precursor for the subsequent esterification steps.
+                            </p>
+                            <div class="bg-surface-container-highest rounded-lg p-stack-md border border-outline-variant aspect-video flex flex-col items-center justify-center relative overflow-hidden">
+                                <div class="w-full h-full flex items-center justify-center">
+                                    <div class="text-center">
+                                        <span class="material-symbols-outlined text-6xl text-primary/30 mb-4">hub</span>
+                                        <p class="text-outline text-xs font-label-caps">FIG 1.2: Carbon-12 Hydroxylation Transition State</p>
+                                        <p class="text-on-surface-variant text-sm mt-2 italic">C₂₁H₃₂O₅ → C₂₁H₃₂O₆ (Hydroxylation)</p>
+                                    </div>
+                                </div>
+                                <div class="absolute bottom-4 left-4 right-4 bg-surface-container-lowest/80 backdrop-blur-md p-stack-sm border border-outline-variant/30 rounded">
+                                    <p class="font-label-caps text-[10px] text-primary">FIG 1.2: Carbon-12 Hydroxylation Transition State</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface-container border border-outline-variant rounded-lg overflow-hidden transition-all duration-300 opacity-80 hover:opacity-100">
+                <button onclick="toggleSection(this)" class="w-full flex items-center justify-between p-stack-md hover:bg-surface-container-high transition-colors">
+                    <div class="flex items-center gap-stack-md">
+                        <span class="material-symbols-outlined text-outline">rebase_edit</span>
+                        <span class="font-h3 text-h3">Secondary Demethylation</span>
+                    </div>
+                    <span class="material-symbols-outlined transition-transform">expand_more</span>
+                </button>
+                <div class="expand-section">
+                    <div class="p-stack-md border-t border-outline-variant/30">
+                        <p class="font-body-md text-body-md text-on-surface">N-demethylation mediated by CYP3A4 removes the methyl group at nitrogen, increasing polarity and promoting renal clearance. This mechanism is particularly relevant in opioid metabolism where nor-metabolites exhibit altered receptor binding.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface-container border border-outline-variant rounded-lg overflow-hidden transition-all duration-300 opacity-80 hover:opacity-100">
+                <button onclick="toggleSection(this)" class="w-full flex items-center justify-between p-stack-md hover:bg-surface-container-high transition-colors">
+                    <div class="flex items-center gap-stack-md">
+                        <span class="material-symbols-outlined text-outline">biotech</span>
+                        <span class="font-h3 text-h3">Glucuronidation & Conjugation</span>
+                    </div>
+                    <span class="material-symbols-outlined transition-transform">expand_more</span>
+                </button>
+                <div class="expand-section">
+                    <div class="p-stack-md border-t border-outline-variant/30">
+                        <p class="font-body-md text-body-md text-on-surface">Phase II conjugation via UDP-glucuronosyltransferase (UGT) enzymes attaches glucuronic acid to the substrate, rendering the compound water-soluble for biliary or renal excretion. This constitutes the terminal step in most botanical compound detoxification.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bento Detail -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-stack-md">
+            <div class="bg-surface-container border border-outline-variant p-stack-md rounded-lg">
+                <div class="flex items-center gap-stack-sm mb-stack-md">
+                    <span class="material-symbols-outlined text-primary-container">menu_book</span>
+                    <h4 class="font-label-caps text-label-caps text-on-surface-variant">Key Terminology</h4>
+                </div>
+                <ul class="space-y-stack-sm">
+                    <li class="flex flex-col border-b border-outline-variant/20 pb-2">
+                        <span class="font-serif text-primary">Bioavailability</span>
+                        <span class="font-body-md text-sm text-on-surface-variant">The fraction of an administered dose of unchanged drug that reaches the systemic circulation.</span>
+                    </li>
+                    <li class="flex flex-col border-b border-outline-variant/20 pb-2">
+                        <span class="font-serif text-primary">Pharmacophore</span>
+                        <span class="font-body-md text-sm text-on-surface-variant">The ensemble of steric and electronic features that ensure optimal supramolecular interactions with a biological target.</span>
+                    </li>
+                    <li class="flex flex-col">
+                        <span class="font-serif text-primary">Half-Life (t½)</span>
+                        <span class="font-body-md text-sm text-on-surface-variant">The time required for the concentration of a substance to reduce to half its initial value in vivo.</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="bg-surface-container border border-outline-variant p-stack-md rounded-lg relative">
+                <div class="absolute inset-0 bg-gradient-to-br from-primary-container/5 to-transparent pointer-events-none"></div>
+                <div class="flex items-center gap-stack-sm mb-stack-md">
+                    <span class="material-symbols-outlined text-primary-container">quiz</span>
+                    <h4 class="font-label-caps text-label-caps text-on-surface-variant">Knowledge Check</h4>
+                </div>
+                <p class="font-h3 text-h3 mb-stack-md">How does pH affect alkaloid solubility in cellular matrices?</p>
+                <button onclick="toggleAnswer(this)" class="w-full bg-primary-container text-on-primary-container py-stack-sm rounded-lg font-label-caps hover:brightness-110 transition-all duration-300">
+                    Reveal Explanation
+                </button>
+                <div id="answer-text" class="hidden mt-4 p-3 bg-surface-container-high border border-outline-variant rounded text-sm text-on-surface-variant italic">
+                    At lower pH (acidic), alkaloids are protonated and water-soluble, preventing membrane penetration. At higher pH (basic), they become lipophilic and can cross lipid bilayers — this underpins targeted drug delivery at physiological pH 7.4.
+                </div>
+            </div>
+        </section>
+
+        <!-- Scholars Section -->
+        <section class="pt-stack-lg border-t border-outline-variant/30">
+            <h2 class="font-h2 text-h2 text-on-background mb-stack-md">Scholars of the Archive</h2>
+            <div class="space-y-stack-sm" id="scholars-list">
+                <div class="text-outline text-sm italic">Loading archive scholars...</div>
+            </div>
+        </section>
+
+        <!-- Research Observations -->
+        <section class="pt-stack-lg border-t border-outline-variant/30">
+            <h2 class="font-h2 text-h2 text-on-background mb-stack-md">Recent Research Observations</h2>
+            <div class="space-y-stack-sm">
+                <div class="flex items-start gap-gutter p-stack-md border border-outline-variant/20 hover:border-primary-container/50 transition-all group">
+                    <span class="font-label-caps text-outline pt-1 shrink-0">MAY 12</span>
+                    <div class="ledger-line relative pl-gutter">
+                        <h5 class="font-serif text-lg text-primary group-hover:text-primary-fixed transition-colors">Digitalis Purpurea Synthesis</h5>
+                        <p class="font-body-md text-on-surface-variant text-sm mt-2">Observation of cardiac glycoside isolation through multi-stage filtration. Results pending molecular docking analysis.</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-gutter p-stack-md border border-outline-variant/20 hover:border-primary-container/50 transition-all group">
+                    <span class="font-label-caps text-outline pt-1 shrink-0">APR 29</span>
+                    <div class="ledger-line relative pl-gutter">
+                        <h5 class="font-serif text-lg text-primary group-hover:text-primary-fixed transition-colors">Tryptamine Derivatives</h5>
+                        <p class="font-body-md text-on-surface-variant text-sm mt-2">Stability test under varying thermal conditions (20°C - 85°C). Marked degradation noted above 72°C.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function toggleSection(btn) {
+        const section = btn.nextElementSibling;
+        const icon = btn.querySelector('.material-symbols-outlined:last-child');
+        section.classList.toggle('open');
+        icon.style.transform = section.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0)';
+    }
+
+    function toggleAnswer(btn) {
+        const a = document.getElementById('answer-text');
+        a.classList.toggle('hidden');
+        btn.textContent = a.classList.contains('hidden') ? 'Reveal Explanation' : 'Hide Explanation';
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const r = await fetch('/api/scholars');
+            const scholars = await r.json();
+            const el = document.getElementById('scholars-list');
+            if (!scholars.length) { el.innerHTML = '<p class="text-outline text-sm italic">No scholars in the archive yet.</p>'; return; }
+            el.innerHTML = scholars.slice(0, 4).map(s => `
+                <div class="flex items-start gap-gutter p-stack-md border border-outline-variant/20 hover:border-primary-container/50 transition-all group">
+                    <div class="shrink-0 w-10 h-10 bg-secondary-container flex items-center justify-center rounded-full">
+                        <span class="material-symbols-outlined text-on-secondary-container text-sm">person</span>
+                    </div>
+                    <div>
+                        <h5 class="font-serif text-lg text-primary group-hover:text-primary-fixed transition-colors">${s.name}</h5>
+                        <p class="text-xs text-outline font-label-caps">${s.field} · ${s.era}</p>
+                        <p class="font-body-md text-on-surface-variant text-sm mt-2">${s.summary || ''}</p>
+                    </div>
+                </div>
+            `).join('');
+        } catch(e) { console.error(e); }
+    });
+</script>
+{% endblock %}

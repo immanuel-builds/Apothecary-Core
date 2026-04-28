@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Apothecary Core{% endblock %}</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-background": "#e3e2e2",
+                        "outline": "#99907c",
+                        "on-surface-variant": "#d0c5af",
+                        "surface-dim": "#121414",
+                        "surface": "#121414",
+                        "background": "#121414",
+                        "surface-container-high": "#292a2a",
+                        "surface-container-low": "#1a1c1c",
+                        "primary-container": "#d4af37",
+                        "surface-container": "#1e2020",
+                        "on-primary-container": "#554300",
+                        "secondary": "#bec6e0",
+                        "error": "#ffb4ab",
+                        "error-container": "#93000a",
+                        "on-error-container": "#ffdad6",
+                        "on-surface": "#e3e2e2",
+                        "secondary-container": "#3f465c",
+                        "on-secondary-container": "#adb4ce",
+                        "surface-container-highest": "#343535",
+                        "surface-container-lowest": "#0d0e0f",
+                        "outline-variant": "#4d4635",
+                        "primary": "#f2ca50",
+                        "primary-fixed": "#ffe088",
+                        "primary-fixed-dim": "#e9c349",
+                        "on-primary-fixed": "#241a00",
+                        "on-secondary-fixed": "#131b2e",
+                        "secondary-fixed": "#dae2fd",
+                        "inverse-primary": "#735c00",
+                        "on-primary": "#3c2f00",
+                        "tertiary": "#d0cdcd",
+                        "tertiary-container": "#b4b2b2",
+                    },
+                    borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+                    spacing: { "stack-sm": "12px", "container-max": "1280px", "unit": "8px", "gutter": "24px", "stack-md": "24px", "stack-lg": "48px", "margin-page": "40px" },
+                    fontFamily: { "label-caps": ["Inter"], "h3": ["Newsreader"], "h2": ["Newsreader"], "h1": ["Newsreader"], "body-md": ["Inter"], "body-lg": ["Inter"] },
+                    fontSize: {
+                        "label-caps": ["12px", { "lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600" }],
+                        "h3": ["24px", { "lineHeight": "1.4", "fontWeight": "500" }],
+                        "h2": ["32px", { "lineHeight": "1.3", "fontWeight": "500" }],
+                        "h1": ["48px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .parchment-overlay {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+        }
+        .ledger-line { position: relative; }
+        .ledger-line::before {
+            content: '';
+            position: absolute;
+            left: 20px; top: 0; bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, #d4af37, transparent);
+        }
+        .nav-active { color: #d4af37; border-bottom: 2px solid #d4af37; padding-bottom: 4px; }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+
+<body class="bg-background text-on-background font-body-md selection:bg-primary-container selection:text-on-primary-container min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="fixed top-0 w-full z-50 flex justify-between items-center px-8 h-16 bg-[#1a1a1a] border-b border-slate-800">
+        <div class="flex items-center gap-8">
+            <a href="{{ url_for('main.index') }}" class="text-xl font-serif italic text-[#d4af37]">Apothecary Core</a>
+            <nav class="hidden md:flex gap-6 items-center">
+                <a href="{{ url_for('main.dashboard') }}" class="font-serif tracking-tight text-sm {% if request.endpoint == 'main.dashboard' %}nav-active{% else %}text-slate-400 hover:text-slate-200 transition-colors{% endif %}">Dashboard</a>
+                <a href="{{ url_for('main.analyze') }}" class="font-serif tracking-tight text-sm {% if request.endpoint == 'main.analyze' %}nav-active{% else %}text-slate-400 hover:text-slate-200 transition-colors{% endif %}">Analyze</a>
+                <a href="{{ url_for('main.simulation') }}" class="font-serif tracking-tight text-sm {% if request.endpoint == 'main.simulation' %}nav-active{% else %}text-slate-400 hover:text-slate-200 transition-colors{% endif %}">Simulation</a>
+                <a href="{{ url_for('main.clinical') }}" class="font-serif tracking-tight text-sm {% if request.endpoint == 'main.clinical' %}nav-active{% else %}text-slate-400 hover:text-slate-200 transition-colors{% endif %}">Clinical</a>
+                <a href="{{ url_for('main.learn') }}" class="font-serif tracking-tight text-sm {% if request.endpoint == 'main.learn' %}nav-active{% else %}text-slate-400 hover:text-slate-200 transition-colors{% endif %}">Learn</a>
+                <a href="{{ url_for('main.settings') }}" class="font-serif tracking-tight text-sm {% if request.endpoint == 'main.settings' %}nav-active{% else %}text-slate-400 hover:text-slate-200 transition-colors{% endif %}">Settings</a>
+            </nav>
+        </div>
+        <div class="flex items-center gap-4">
+            <span class="font-serif tracking-tight text-sm text-[#d4af37]">Senior Researcher</span>
+            <span class="material-symbols-outlined text-[#d4af37] cursor-pointer">account_circle</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="pt-16 min-h-screen">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full py-6 px-12 flex flex-col md:flex-row justify-between items-center gap-4 bg-[#1a1a1a] border-t border-slate-800">
+        <div class="flex flex-col items-center md:items-start gap-1">
+            <span class="font-serif text-[#d4af37] text-lg italic">Apothecary Core</span>
+            <span class="text-slate-500 font-sans text-xs uppercase tracking-widest">© 1892-2026 Apothecary Core. All rights reserved.</span>
+        </div>
+        <div class="flex gap-8">
+            <a href="#" class="text-slate-500 font-sans text-xs uppercase tracking-widest hover:text-[#d4af37] transition-colors">Pharmacopoeia</a>
+            <a href="#" class="text-slate-500 font-sans text-xs uppercase tracking-widest hover:text-[#d4af37] transition-colors">Ethical Standards</a>
+            <a href="#" class="text-slate-500 font-sans text-xs uppercase tracking-widest hover:text-[#d4af37] transition-colors">Privacy Archive</a>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="{{ url_for('static', filename='js/cache.js') }}"></script>
+    <script>
+        // Subtle page fade-in only, no card-level animation to avoid distraction
+        document.body.style.opacity = '0';
+        window.addEventListener('load', () => {
+            document.body.style.transition = 'opacity 0.3s ease';
+            document.body.style.opacity = '1';
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Apothecary Core - Compound Builder{% endblock %}
+
+{% block content %}
+
+<div class="max-w-screen-2xl mx-auto px-8 py-8">
+
+    <div class="mb-10">
+        <div class="flex items-center gap-3 text-[#d4af37]">
+            <span class="material-symbols-outlined">science</span>
+            <span class="uppercase text-xs tracking-[0.15em]">External API Link // PubChem Archive</span>
+        </div>
+        <h1 class="serif text-4xl mt-3">Compound Builder</h1>
+        <p class="text-[#d0c5af] mt-2 max-w-2xl">
+            Query global chemical databases to synthesize new compounds into the local Core archives.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+        <!-- Search and Results -->
+        <div class="lg:col-span-6 space-y-8">
+            <div class="card p-8 relative">
+                <div class="parchment-overlay"></div>
+                <h3 class="serif text-2xl text-[#d4af37] mb-6">Database Query</h3>
+                
+                <div class="flex gap-4 mb-8">
+                    <div class="relative flex-1">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#777]">search</span>
+                        <input type="text" id="api-search-input" class="w-full bg-[#121414] border border-[#444] rounded p-3 pl-12 text-white outline-none focus:border-[#d4af37]" placeholder="Enter compound name (e.g. Aspirin)">
+                    </div>
+                    <button onclick="searchExternalAPI()" class="px-6 bg-[#d4af37] text-black font-medium tracking-widest uppercase rounded hover:brightness-110 transition">
+                        SEARCH
+                    </button>
+                </div>
+
+                <div id="search-results-area" class="hidden animate-slide-up">
+                    <div class="p-6 border border-[#d4af37]/30 rounded bg-[#1a1a1a]">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <span id="res-source" class="text-[10px] uppercase tracking-widest text-[#888] bg-[#121414] px-2 py-1 rounded">PubChem</span>
+                                <h4 id="res-name" class="serif text-2xl text-white mt-2">Compound Name</h4>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 mt-6 text-sm">
+                            <div>
+                                <span class="block text-[10px] uppercase text-[#888] mb-1">Molar Mass</span>
+                                <span id="res-mass" class="text-[#d4af37] font-mono">--</span> g/mol
+                            </div>
+                            <div>
+                                <span class="block text-[10px] uppercase text-[#888] mb-1">Formula</span>
+                                <span id="res-formula" class="text-[#ccc] font-mono">--</span>
+                            </div>
+                            <div class="col-span-2">
+                                <span class="block text-[10px] uppercase text-[#888] mb-1">IUPAC Name</span>
+                                <span id="res-iupac" class="text-[#ccc] text-xs">--</span>
+                            </div>
+                        </div>
+
+                        <button onclick="transferToBuilder()" class="w-full mt-6 py-3 border border-[#d4af37]/50 text-[#d4af37] text-xs tracking-widest uppercase rounded hover:bg-[#d4af37]/10 transition">
+                            Transfer to Local Sandbox
+                        </button>
+                    </div>
+                </div>
+
+                <div id="search-loading" class="hidden text-center p-10">
+                    <span class="material-symbols-outlined animate-spin text-4xl text-[#d4af37]">autorenew</span>
+                    <p class="text-[#888] mt-4">Querying external archives...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Local Sandbox Builder -->
+        <div class="lg:col-span-6 space-y-8">
+            <div class="card p-8 h-full">
+                <div class="parchment-overlay opacity-5"></div>
+                <h3 class="serif text-2xl text-[#d4af37] mb-6">Local Sandbox</h3>
+                <p class="text-xs uppercase tracking-widest text-[#888] mb-8">Define clinical parameters before archival</p>
+
+                <div class="space-y-5">
+                    <div>
+                        <label class="text-[10px] uppercase text-[#888] block mb-1">Compound Name</label>
+                        <input type="text" id="build-name" class="w-full bg-[#121414] border border-[#333] rounded p-2 text-white outline-none">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-[10px] uppercase text-[#888] block mb-1">Category</label>
+                            <select id="build-category" class="w-full bg-[#121414] border border-[#333] rounded p-2 text-white outline-none">
+                                <option value="poison">Poison</option>
+                                <option value="remedy">Remedy</option>
+                                <option value="reagent">Reagent</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase text-[#888] block mb-1">Molar Mass</label>
+                            <input type="number" id="build-mass" class="w-full bg-[#121414] border border-[#333] rounded p-2 text-white outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] uppercase text-[#888] block mb-1">Base Toxicity Level (1-10)</label>
+                        <input type="range" id="build-toxicity" min="1" max="10" value="1" class="w-full accent-[#ff8a80]">
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] uppercase text-[#888] block mb-1">Clinical Description</label>
+                        <textarea id="build-desc" rows="3" class="w-full bg-[#121414] border border-[#333] rounded p-2 text-white outline-none"></textarea>
+                    </div>
+                </div>
+
+                <button onclick="saveToArchive()" class="w-full py-4 mt-8 bg-[#d4af37] text-black font-medium tracking-widest uppercase rounded hover:brightness-110 transition">
+                    SYNTHESIZE & ARCHIVE
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentData = null;
+
+    async function searchExternalAPI() {
+        const query = document.getElementById('api-search-input').value.trim();
+        if(!query) return;
+
+        document.getElementById('search-results-area').classList.add('hidden');
+        document.getElementById('search-loading').classList.remove('hidden');
+
+        try {
+            const response = await fetch(`/api/builder/search?q=${encodeURIComponent(query)}`);
+            const data = await response.json();
+
+            document.getElementById('search-loading').classList.add('hidden');
+
+            if(response.ok) {
+                currentData = data;
+                document.getElementById('res-source').textContent = data.source;
+                document.getElementById('res-name').textContent = data.name;
+                document.getElementById('res-mass').textContent = data.molar_mass || '--';
+                document.getElementById('res-formula').textContent = data.formula || '--';
+                document.getElementById('res-iupac').textContent = data.iupac || '--';
+                
+                document.getElementById('search-results-area').classList.remove('hidden');
+            } else {
+                alert(data.error || "Compound not found.");
+            }
+        } catch (err) {
+            console.error(err);
+            document.getElementById('search-loading').classList.add('hidden');
+            alert("Error querying external databases.");
+        }
+    }
+
+    function transferToBuilder() {
+        if(!currentData) return;
+        document.getElementById('build-name').value = currentData.name;
+        document.getElementById('build-mass').value = currentData.molar_mass || '';
+        document.getElementById('build-desc').value = `Formula: ${currentData.formula || 'Unknown'}\nIUPAC: ${currentData.iupac || 'Unknown'}`;
+        
+        // Highlight sandbox
+        const sandbox = document.querySelector('.lg\\:col-span-6:last-child .card');
+        sandbox.style.boxShadow = '0 0 20px rgba(212, 175, 55, 0.3)';
+        setTimeout(() => sandbox.style.boxShadow = 'none', 1000);
+    }
+
+    async function saveToArchive() {
+        const name = document.getElementById('build-name').value.trim();
+        const category = document.getElementById('build-category').value;
+        
+        if(!name) {
+            alert("Name is required to archive.");
+            return;
+        }
+
+        const payload = {
+            name: name,
+            category: category,
+            molar_mass: parseFloat(document.getElementById('build-mass').value) || null,
+            toxicity_level: parseInt(document.getElementById('build-toxicity').value) || 1,
+            description: document.getElementById('build-desc').value
+        };
+
+        const response = await fetch('/api/builder/save', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload)
+        });
+
+        const resData = await response.json();
+        if(response.ok) {
+            alert("Compound successfully synthesized into the local archive.");
+            window.location.href = '/dashboard';
+        } else {
+            alert("Error: " + (resData.error || "Could not save."));
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="bg-surface-container border border-outline-variant p-10 rounded-lg shadow-2xl max-w-sm mx-auto mt-20 relative overflow-hidden">
+    <div class="parchment-overlay opacity-5"></div>
+    <header class="text-center mb-8 relative z-10">
+        <h2 class="text-3xl font-serif text-primary italic">Join the Order</h2>
+        <p class="text-xs text-on-surface-variant uppercase tracking-widest mt-2">New Researcher Registration</p>
+    </header>
+    <form method="POST" class="space-y-6 relative z-10">
+        <div>
+            <label class="block text-[10px] uppercase tracking-[0.2em] text-stone-500 mb-2">Researcher ID</label>
+            <input type="text" name="username" required class="w-full bg-stone-950/50 border-0 border-b border-stone-700 focus:border-primary focus:ring-0 py-3 text-on-surface transition-all">
+        </div>
+        <div>
+            <label class="block text-[10px] uppercase tracking-[0.2em] text-stone-500 mb-2">Access Key</label>
+            <input type="password" name="password" required class="w-full bg-stone-950/50 border-0 border-b border-stone-700 focus:border-primary focus:ring-0 py-3 text-on-surface transition-all">
+        </div>
+        <div>
+            <label class="block text-[10px] uppercase tracking-[0.2em] text-stone-500 mb-2">Researcher Level</label>
+            <select name="role" class="w-full bg-stone-950/50 border-0 border-b border-stone-700 focus:border-primary focus:ring-0 py-3 text-on-surface transition-all">
+                <option value="guest">Guest</option>
+                <option value="student">Student Researcher</option>
+                <option value="professional">Senior Researcher</option>
+            </select>
+        </div>
+        <button type="submit" class="w-full py-4 bg-primary-container text-stone-950 font-serif uppercase tracking-[0.2em] text-xs hover:bg-primary transition-all shadow-lg active:scale-95">
+            Submit Application
+        </button>
+    </form>
+</div>
+{% endblock %}
