@@ -2,134 +2,45 @@
 {% block title %}Apothecary Core - Scholar's Journal{% endblock %}
 
 {% block content %}
-
 <div class="max-w-screen-2xl mx-auto px-8 py-8">
-
     <div class="mb-10">
-        <div class="flex items-center gap-3 text-[#d4af37]">
-            <span class="material-symbols-outlined">menu_book</span>
-            <span class="uppercase text-xs tracking-[0.15em]">Personal Archives // Pattern Detection Active</span>
-        </div>
         <h1 class="serif text-4xl mt-3">Scholar's Journal</h1>
-        <p class="text-[#d0c5af] mt-2 max-w-2xl">
-            A chronicle of your pharmacological investigations, enhanced by the Core's predictive pattern detection engine.
-        </p>
     </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-
-        <!-- History Feed -->
         <div class="lg:col-span-8 space-y-6">
             <h3 class="serif text-2xl text-[#d4af37] mb-6">Recent Inquiries</h3>
-            <div id="journal-feed" class="space-y-4">
-                <!-- Populated via JS -->
-                <div class="text-center p-10 border border-dashed border-[#444] rounded">
-                    <span class="material-symbols-outlined text-4xl text-[#555] mb-2">hourglass_empty</span>
-                    <p class="text-[#888]">Loading archival records...</p>
-                </div>
-            </div>
+            <div id="journal-feed" class="space-y-4"></div>
         </div>
-
-        <!-- Pattern Detection (Recommendations) -->
         <div class="lg:col-span-4 space-y-8">
             <div class="card p-8 sticky top-8">
-                <div class="parchment-overlay"></div>
-                <div class="flex items-center gap-2 mb-6 text-[#d4af37]">
-                    <span class="material-symbols-outlined text-xl">auto_awesome</span>
-                    <h3 class="serif text-xl">Suggested Studies</h3>
-                </div>
-                <p class="text-xs uppercase tracking-widest text-[#888] mb-6">Based on your recent focus areas</p>
-                
-                <div id="recommendations-list" class="space-y-4">
-                    <!-- Populated via JS -->
-                </div>
-                
-                <div class="mt-8 pt-6 border-t border-[#333] text-center">
-                    <button class="text-xs uppercase tracking-widest text-[#d4af37] hover:text-white transition-colors">
-                        Refresh Algorithm
-                    </button>
-                </div>
+                <h3 class="serif text-xl mb-6 text-[#d4af37]">Suggested Studies</h3>
+                <div id="recommendations-list" class="space-y-4"></div>
             </div>
         </div>
-
     </div>
 </div>
-
 {% endblock %}
 
 {% block scripts %}
 <script>
     document.addEventListener("DOMContentLoaded", async () => {
-        loadJournal();
-        loadRecommendations();
+        const resJ = await fetch('/api/journal');
+        const entries = await resJ.json();
+        document.getElementById('journal-feed').innerHTML = entries.map(e => `
+            <div class="bg-surface-container border border-outline-variant p-6">
+                <h4 class="uppercase text-xs text-outline mb-2">${e.action_type}</h4>
+                <p class="text-on-surface">${e.details}</p>
+            </div>
+        `).join('');
+
+        const resR = await fetch('/api/recommendations');
+        const items = await resR.json();
+        document.getElementById('recommendations-list').innerHTML = items.map(item => `
+            <div class="p-4 border border-[#333] rounded hover:border-[#d4af37]">
+                <h4 class="text-[#e0e0e0] font-bold">${item.name}</h4>
+                <p class="text-xs text-[#888] mt-1">${item.reason}</p>
+            </div>
+        `).join('');
     });
-
-    async function loadJournal() {
-        try {
-            const response = await fetch('/api/journal');
-            const entries = await response.json();
-            const feed = document.getElementById('journal-feed');
-            
-            if(entries.length === 0) {
-                feed.innerHTML = `
-                    <div class="text-center p-10 border border-dashed border-[#444] rounded">
-                        <span class="material-symbols-outlined text-4xl text-[#555] mb-2">history</span>
-                        <p class="text-[#888]">No historical records found. Begin an analysis to populate the journal.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            feed.innerHTML = entries.map((e, idx) => `
-                <div class="card p-6 flex gap-6 animate-slide-up" style="animation-delay: ${idx * 100}ms">
-                    <div class="flex flex-col items-center">
-                        <div class="w-10 h-10 rounded-full bg-[#1a1a1a] border border-[#d4af37]/30 flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[#d4af37] text-sm">
-                                ${e.action_type === 'analysis' ? 'science' : (e.action_type === 'simulation' ? 'hourglass_bottom' : 'medical_services')}
-                            </span>
-                        </div>
-                        <div class="w-px h-full bg-[#333] mt-4"></div>
-                    </div>
-                    <div class="flex-1 pb-4">
-                        <div class="flex justify-between items-start mb-2">
-                            <h4 class="uppercase text-xs tracking-widest text-[#888]">${e.action_type}</h4>
-                            <span class="text-[10px] text-[#555]">${new Date(e.timestamp).toLocaleString()}</span>
-                        </div>
-                        <p class="text-[#ccc] text-sm leading-relaxed">${e.details}</p>
-                        ${e.tags ? `
-                            <div class="flex gap-2 mt-4 flex-wrap">
-                                ${e.tags.split(',').map(t => `<span class="px-2 py-0.5 bg-[#1a1a1a] text-[#888] text-[9px] uppercase border border-[#333] rounded">${t.trim()}</span>`).join('')}
-                            </div>
-                        ` : ''}
-                    </div>
-                </div>
-            `).join('');
-        } catch (err) {
-            console.error(err);
-        }
-    }
-
-    async function loadRecommendations() {
-        try {
-            const response = await fetch('/api/recommendations');
-            const items = await response.json();
-            const list = document.getElementById('recommendations-list');
-            
-            list.innerHTML = items.map((item, idx) => `
-                <div class="p-4 border border-[#333] rounded hover:border-[#d4af37]/50 transition-colors cursor-pointer group bg-[#161818] animate-fade" style="animation-delay: ${idx * 150}ms">
-                    <div class="flex justify-between items-start mb-1">
-                        <h4 class="font-medium text-[#e0e0e0] group-hover:text-[#d4af37] transition-colors">${item.name}</h4>
-                        <span class="text-[9px] uppercase text-[#777] bg-[#1a1a1a] px-2 py-0.5 rounded">${item.category}</span>
-                    </div>
-                    <p class="text-xs text-[#888] mt-2 italic flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[12px]">subdirectory_arrow_right</span>
-                        ${item.reason}
-                    </p>
-                </div>
-            `).join('');
-        } catch (err) {
-            console.error(err);
-        }
-    }
 </script>
 {% endblock %}

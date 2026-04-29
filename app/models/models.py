@@ -10,6 +10,7 @@ class User(UserMixin, db.Model):
     username = db.Column(db.String(80), unique=True, nullable=False)
     password_hash = db.Column(db.String(128))
     role = db.Column(db.String(20), default='guest') # guest, student, professional
+    preferences = db.Column(db.Text) # JSON string for user settings
     history = db.relationship('Journal', backref='user', lazy=True)
 
     def set_password(self, password):

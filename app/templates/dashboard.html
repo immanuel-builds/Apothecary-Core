@@ -152,21 +152,53 @@
 {% block scripts %}
 <script>
     document.addEventListener('DOMContentLoaded', async () => {
+        // Load Recommendations
         try {
-            const r = await SmartCache.fetch('/api/recommendations');
+            const r = await fetch('/api/recommendations');
             const items = await r.json();
             const el = document.getElementById('recommendations-widget');
-            if (!items.length) { el.innerHTML = '<p class="text-xs text-outline italic px-2">Begin research to generate personalized suggestions.</p>'; return; }
-            el.innerHTML = items.slice(0,3).map(item => `
-                <div class="flex items-start gap-3 p-2 hover:bg-surface-container-high rounded transition-colors cursor-pointer">
-                    <span class="material-symbols-outlined text-primary text-sm mt-1">science</span>
-                    <div>
-                        <p class="text-sm text-on-surface font-medium">${item.name}</p>
-                        <p class="text-xs text-outline italic">${item.reason}</p>
+            if (!items.length) { 
+                el.innerHTML = '<p class="text-xs text-outline italic px-2">Begin research to generate personalized suggestions.</p>'; 
+            } else {
+                el.innerHTML = items.slice(0,3).map(item => `
+                    <div class="flex items-start gap-3 p-2 hover:bg-surface-container-high rounded transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined text-primary text-sm mt-1">science</span>
+                        <div>
+                            <p class="text-sm text-on-surface font-medium">${item.name}</p>
+                            <p class="text-xs text-outline italic">${item.reason}</p>
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `).join('');
+            }
         } catch(e) { console.error(e); }
+
+        // Load Activity Feed
+        try {
+            const r = await fetch('/api/journal');
+            const entries = await r.json();
+            const feed = document.getElementById('activity-feed');
+            if (entries.length > 0) {
+                feed.innerHTML = entries.slice(0, 5).map(e => `
+                    <div class="group flex items-center justify-between p-stack-sm border-l-2 ${e.action_type === 'analysis' ? 'border-primary-container' : 'border-outline-variant'} bg-surface-container-high/50 hover:bg-surface-container-highest transition-colors">
+                        <div class="flex flex-col">
+                            <span class="font-h3 text-body-md text-on-surface">${e.details}</span>
+                            <span class="text-xs text-outline font-label-caps uppercase">${new Date(e.timestamp).toLocaleTimeString()} · ${e.action_type}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="font-label-caps text-[10px] px-2 py-1 bg-surface-container-highest text-primary border border-outline-variant">Logged</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        } catch(e) {}
+
+        // Animate Simulation Bar
+        const bar = document.querySelector('.bg-primary-container');
+        setInterval(() => {
+            const newWidth = 85 + Math.random() * 5;
+            bar.style.width = newWidth + '%';
+            document.querySelector('.font-h2').innerText = newWidth.toFixed(1) + '%';
+        }, 3000);
     });
 </script>
 {% endblock %}

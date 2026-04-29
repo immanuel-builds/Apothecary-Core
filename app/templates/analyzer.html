@@ -1,171 +1,127 @@
 {% extends "base.html" %}
-{% block title %}Apothecary Core - Interaction Analysis{% endblock %}
+{% block title %}Apothecary Core - Interaction Intelligence{% endblock %}
+
+{% block head %}
+<style>
+    .tab-active { color: #d4af37; border-bottom: 2px solid #d4af37; }
+    .suggestion-item:hover { background-color: #2a2b2b; }
+    .search-container { position: relative; }
+    .suggestions-list { position: absolute; width: 100%; z-index: 50; background: #1e2020; border: 1px solid #4d4635; max-height: 200px; overflow-y: auto; top: 100%; left: 0; }
+    abbr { text-decoration: underline dotted #d4af37; cursor: help; }
+    .reasoning-step { position: relative; padding-left: 24px; border-left: 1px solid #4d4635; margin-bottom: 12px; }
+    .reasoning-step::before { content: ''; position: absolute; left: -5px; top: 0; width: 9px; h: 9px; background: #d4af37; border-radius: 50%; }
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="pt-8 pb-20 px-8 max-w-[1400px] mx-auto min-h-screen">
-    <div class="grid grid-cols-12 gap-8">
+    <!-- Tab Navigation -->
+    <div class="flex gap-8 border-b border-outline-variant mb-8 pb-2">
+        <button onclick="switchTab('interaction')" id="tab-interaction" class="font-serif tracking-tight text-sm tab-active pb-1">Interaction Intelligence</button>
+        <button onclick="switchTab('single')" id="tab-single" class="font-serif tracking-tight text-sm text-slate-400 pb-1">Compound Profiling</button>
+        <button onclick="switchTab('heatmap-tab')" id="tab-heatmap-tab" class="font-serif tracking-tight text-sm text-slate-400 pb-1">Risk Heatmap</button>
+    </div>
 
+    <div class="grid grid-cols-12 gap-8">
         <!-- Input Panel -->
         <section class="col-span-12 lg:col-span-4 space-y-6">
-            <div class="bg-surface-container border border-outline-variant p-6 relative overflow-hidden">
+            <div id="interaction-panel" class="bg-surface-container border border-outline-variant p-6 relative overflow-hidden">
                 <div class="parchment-overlay absolute inset-0"></div>
                 <div class="relative z-10">
-                    <h2 class="font-h3 text-h3 text-primary-container mb-6">Interaction Synthesis</h2>
+                    <h2 class="font-h3 text-h3 text-primary-container mb-6">Patient Context Modeling</h2>
+                    
                     <div class="space-y-6">
-                        <!-- Substance Input -->
-                        <div class="space-y-2">
-                            <label class="font-label-caps text-label-caps text-outline block">Substances</label>
-                            <div class="bg-surface-container-lowest border-b border-outline-variant p-2 flex flex-wrap gap-2 focus-within:border-primary-container transition-colors min-h-[50px]" id="chips-container">
-                                <input id="substance-search" class="bg-transparent border-none focus:ring-0 text-sm flex-1 min-w-[120px] text-on-surface outline-none" placeholder="Add compound..." type="text">
-                            </div>
-                            <div id="search-dropdown" class="hidden bg-surface-container-highest border border-outline-variant shadow-xl max-h-48 overflow-y-auto z-50 relative"></div>
-                        </div>
-                        <!-- Context Inputs -->
+                        <!-- Patient Details -->
                         <div class="grid grid-cols-2 gap-4">
-                            <div class="space-y-2">
-                                <label class="font-label-caps text-label-caps text-outline block">Subject Age</label>
-                                <input id="ctx-age" class="w-full bg-surface-container-lowest border-b border-outline-variant p-2 focus:border-primary-container bg-transparent text-on-surface outline-none" placeholder="65" type="number">
+                            <div>
+                                <label class="text-[10px] font-label-caps text-outline block mb-1 uppercase">Age</label>
+                                <input type="number" id="patient-age" value="45" class="w-full bg-surface-container-lowest border-b border-outline-variant p-1 text-on-surface outline-none">
                             </div>
-                            <div class="space-y-2">
-                                <label class="font-label-caps text-label-caps text-outline block">Weight (kg)</label>
-                                <input id="ctx-weight" class="w-full bg-surface-container-lowest border-b border-outline-variant p-2 focus:border-primary-container bg-transparent text-on-surface outline-none" placeholder="72" type="number">
+                            <div>
+                                <label class="text-[10px] font-label-caps text-outline block mb-1 uppercase">Weight (kg)</label>
+                                <input type="number" id="patient-weight" value="75" class="w-full bg-surface-container-lowest border-b border-outline-variant p-1 text-on-surface outline-none">
                             </div>
                         </div>
-                        <div class="space-y-2">
-                            <label class="font-label-caps text-label-caps text-outline block">Clinical Condition</label>
-                            <select id="ctx-condition" class="w-full bg-surface-container-lowest border-b border-outline-variant p-2 focus:border-primary-container bg-transparent text-on-surface outline-none">
-                                <option>Atrial Fibrillation</option>
-                                <option>Hypertension</option>
-                                <option>Post-Op Recovery</option>
-                                <option>Chronic Pain Management</option>
-                            </select>
+
+                        <!-- Compound 1 -->
+                        <div class="search-container">
+                            <label class="font-label-caps text-label-caps text-outline block mb-2">Primary Compound (Alpha)</label>
+                            <input type="text" id="substance-1-search" 
+                                   class="w-full bg-surface-container-lowest border-b border-outline-variant p-2 text-on-surface outline-none focus:border-primary-container bg-transparent"
+                                   placeholder="Search compound..." autocomplete="off">
+                            <div id="substance-1-suggestions" class="suggestions-list hidden"></div>
+                            <div id="substance-1-selected" class="mt-2 text-xs text-primary hidden">Loaded: <span class="name font-bold"></span></div>
+                            <input type="hidden" id="substance-1-id">
                         </div>
-                        <button onclick="runAnalysis()" class="w-full bg-primary-container text-on-primary-container py-3 font-label-caps text-label-caps hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-                            <span class="material-symbols-outlined">science</span>
-                            INITIATE ANALYSIS
-                        </button>
-                        <button onclick="showHeatmap()" class="w-full border border-outline-variant text-outline py-2 font-label-caps text-label-caps hover:border-primary-container hover:text-primary-container transition-all text-xs">
-                            VIEW INTERACTION HEATMAP
+
+                        <!-- Compound 2 -->
+                        <div class="search-container">
+                            <label class="font-label-caps text-label-caps text-outline block mb-2">Synergist / Precipitant (Beta)</label>
+                            <input type="text" id="substance-2-search" 
+                                   class="w-full bg-surface-container-lowest border-b border-outline-variant p-2 text-on-surface outline-none focus:border-primary-container bg-transparent"
+                                   placeholder="Search compound..." autocomplete="off">
+                            <div id="substance-2-suggestions" class="suggestions-list hidden"></div>
+                            <div id="substance-2-selected" class="mt-2 text-xs text-primary hidden">Loaded: <span class="name font-bold"></span></div>
+                            <input type="hidden" id="substance-2-id">
+                        </div>
+
+                        <button onclick="runAnalysis()" class="w-full bg-primary-container text-on-primary-container py-3 font-label-caps text-label-caps hover:brightness-110 transition-all flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined">analytics</span>
+                            GENERATE REASONING CHAIN
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Recent Archives -->
-            <div class="bg-surface-container border border-outline-variant p-6 relative">
+            <div id="single-panel" class="hidden bg-surface-container border border-outline-variant p-6 relative overflow-hidden">
                 <div class="parchment-overlay absolute inset-0"></div>
                 <div class="relative z-10">
-                    <h3 class="font-h3 text-h3 text-on-surface mb-4">Recent Archives</h3>
-                    <div class="space-y-4 border-l border-outline-variant pl-4" id="recent-archives">
-                        <div class="relative">
-                            <div class="absolute -left-[21px] top-1.5 w-2 h-2 rounded-full bg-outline-variant"></div>
-                            <p class="font-label-caps text-xs text-outline">No archives yet</p>
-                            <p class="font-h3 text-sm italic text-on-surface-variant">Run an analysis to populate</p>
-                        </div>
+                    <h2 class="font-h3 text-h3 text-primary-container mb-4">Molecular Dossier</h2>
+                    <div class="search-container">
+                        <input type="text" id="profile-search" 
+                               class="w-full bg-surface-container-lowest border-b border-outline-variant p-2 text-on-surface outline-none bg-transparent"
+                               placeholder="Search for a compound..." autocomplete="off">
+                        <div id="profile-suggestions" class="suggestions-list hidden"></div>
+                    </div>
+                    <div id="compound-profile-content" class="mt-6 text-sm space-y-4 text-on-surface-variant">
+                         <!-- Details -->
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Main Lab Area -->
+        <!-- Main Display Area -->
         <div class="col-span-12 lg:col-span-8 space-y-8">
-
-            <!-- Result Panel -->
-            <section class="bg-surface-container border border-outline-variant p-8 relative overflow-hidden">
+            <!-- Reasoning Chain Display -->
+            <section id="analysis-results" class="bg-surface-container border border-outline-variant p-8 relative overflow-hidden min-h-[500px]">
                 <div class="parchment-overlay absolute inset-0"></div>
-
-                <!-- Loading State -->
-                <div id="loading-state" class="hidden absolute inset-0 z-20 bg-surface flex flex-col items-center justify-center text-center p-12">
-                    <div class="w-12 h-12 border-2 border-primary-container border-t-transparent rounded-full animate-spin mb-6"></div>
-                    <p class="font-h3 italic text-primary-container mb-2">Synthesizing molecular pathways...</p>
-                    <p class="font-label-caps text-xs text-outline">Consulting 19th-century archives & contemporary datasets</p>
+                
+                <div id="empty-state" class="flex flex-col items-center justify-center h-full text-center py-20 relative z-10">
+                    <span class="material-symbols-outlined text-outline-variant text-6xl mb-4">neurology</span>
+                    <h3 class="font-h3 text-h3 text-outline">Awaiting Diagnostic Input</h3>
+                    <p class="text-on-surface-variant max-w-sm mx-auto">Model patient context and select compounds to derive clinical intelligence.</p>
                 </div>
 
-                <div class="relative z-10" id="result-panel">
-                    <div class="flex justify-between items-start mb-8">
+                <div id="results-content" class="hidden relative z-10">
+                    <div class="flex justify-between items-start mb-8 pb-4 border-b border-outline-variant">
                         <div>
-                            <span id="risk-badge" class="font-label-caps text-label-caps bg-surface-container-highest text-outline px-3 py-1 mb-2 inline-block">SELECT COMPOUNDS</span>
-                            <h1 id="risk-level" class="font-h1 text-h1 text-on-surface">AWAITING INPUT</h1>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span id="risk-badge" class="font-label-caps text-[10px] px-2 py-0.5 uppercase">--</span>
+                                <span id="evidence-badge" class="font-label-caps text-[10px] bg-surface-container-highest text-outline px-2 py-0.5 uppercase border border-outline-variant">--</span>
+                            </div>
+                            <h1 id="risk-level" class="font-h1 text-h1 text-on-surface uppercase">--</h1>
                         </div>
                         <div class="text-right">
-                            <p class="font-label-caps text-label-caps text-outline">PROBABILITY</p>
+                            <p class="font-label-caps text-[10px] text-outline mb-1 uppercase tracking-widest">Confidence Index</p>
                             <p id="risk-pct" class="font-h1 text-h1 text-primary-container">--</p>
                         </div>
                     </div>
-                    <p id="result-description" class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mb-8 leading-relaxed italic">
-                        Select two or more compounds above to begin pharmacological analysis against the Core archive.
-                    </p>
-                    <!-- Probability Bar -->
-                    <div class="w-full bg-surface-container-lowest h-4 border border-outline-variant relative">
-                        <div id="prob-bar" class="h-full bg-primary-container w-0 transition-all duration-1000"></div>
-                        <div class="absolute inset-0 flex justify-between px-2 items-center pointer-events-none">
-                            <span class="text-[10px] font-label-caps text-outline-variant">0%</span>
-                            <span class="text-[10px] font-label-caps text-outline-variant">50%</span>
-                            <span class="text-[10px] font-label-caps text-outline-variant">100%</span>
-                        </div>
-                    </div>
-                    <!-- Mechanism Detail -->
-                    <div id="mechanism-section" class="hidden mt-8 grid grid-cols-2 gap-6">
-                        <div>
-                            <p class="font-label-caps text-xs text-outline mb-2">MECHANISM</p>
-                            <p id="mechanism-text" class="text-sm text-on-surface-variant"></p>
-                        </div>
-                        <div>
-                            <p class="font-label-caps text-xs text-outline mb-2">MECHANISM TAGS</p>
-                            <div id="mechanism-tags" class="flex flex-wrap gap-1"></div>
-                        </div>
+
+                    <div id="interaction-details" class="space-y-12">
+                        <!-- Dynamic Reasoning Chains -->
                     </div>
                 </div>
             </section>
-
-            <!-- BioScope + Side Insights -->
-            <section class="grid grid-cols-12 gap-8">
-                <div class="col-span-12 md:col-span-8 bg-surface-container border border-outline-variant p-6 h-[400px] relative overflow-hidden">
-                    <div class="parchment-overlay absolute inset-0"></div>
-                    <h3 class="font-label-caps text-label-caps text-outline mb-4 flex items-center gap-2 relative z-10">
-                        <span class="material-symbols-outlined text-sm">hub</span>
-                        BIOSCOPE VISUALIZER
-                    </h3>
-                    <div id="bioscope-canvas" class="w-full h-[320px]">
-                        <div class="flex items-center justify-center h-full">
-                            <div class="text-center">
-                                <div class="w-32 h-32 border border-outline-variant/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <span class="material-symbols-outlined text-primary text-4xl">hub</span>
-                                </div>
-                                <p class="text-outline text-xs font-label-caps">Run analysis to activate BioScope</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-span-12 md:col-span-4 space-y-4">
-                    <div class="bg-surface-container border border-outline-variant p-5">
-                        <p class="font-label-caps text-xs text-primary mb-2">CLINICAL DIRECTIVE</p>
-                        <p id="clinical-directive" class="font-h3 text-sm leading-snug italic text-on-surface-variant">"Run an analysis to receive clinical guidance from the Core protocol engine."</p>
-                    </div>
-                    <div class="bg-surface-container border border-outline-variant p-5">
-                        <p class="font-label-caps text-xs text-outline mb-2">HISTORICAL PRECEDENT</p>
-                        <p id="historical-note" class="font-body-md text-xs text-on-surface-variant">Historical and contextual notes for this compound pair will appear here after analysis.</p>
-                    </div>
-                    <div class="bg-surface-container border border-outline-variant p-5" id="confidence-section">
-                        <p class="font-label-caps text-xs text-outline mb-2">CONFIDENCE BREAKDOWN</p>
-                        <div id="confidence-bars" class="space-y-2"></div>
-                    </div>
-                </div>
-            </section>
-        </div>
-    </div>
-</div>
-
-<!-- Heatmap Modal -->
-<div id="heatmap-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center opacity-0 transition-opacity duration-300" style="display:none;">
-    <div class="bg-[#121414] border border-outline-variant rounded-xl w-11/12 max-w-5xl h-[80vh] flex flex-col relative overflow-hidden">
-        <div class="p-6 border-b border-outline-variant flex justify-between items-center">
-            <h2 class="font-h3 text-h3 text-primary-container">Pharmacopoeia Interaction Heatmap</h2>
-            <button onclick="closeHeatmap()" class="material-symbols-outlined hover:text-red-400 transition-colors">close</button>
-        </div>
-        <div class="p-8 flex-1 overflow-auto">
-            <div id="heatmap-container" class="grid gap-1 min-w-max"></div>
         </div>
     </div>
 </div>
@@ -173,150 +129,155 @@
 
 {% block scripts %}
 <script src="https://d3js.org/d3.v7.min.js"></script>
-<script src="{{ url_for('static', filename='js/bioscope.js') }}"></script>
 <script>
-    let selectedIds = [];
-    const archives = [];
+    const ABBREVIATIONS = {
+        'CYP3A4': 'Cytochrome P450 3A4 enzyme - major metabolic pathway',
+        'MAO-A': 'Monoamine oxidase A - enzyme that breaks down neurotransmitters',
+        'MAO-B': 'Monoamine oxidase B',
+        'COX-1': 'Cyclooxygenase-1 enzyme',
+        'COX-2': 'Cyclooxygenase-2 enzyme',
+        'PK': 'Pharmacokinetics - how the body processes the drug',
+        'PD': 'Pharmacodynamics - how the drug affects the body',
+        'CNS': 'Central Nervous System',
+        'GI': 'Gastrointestinal',
+        'MOR': 'Mu-Opioid Receptor',
+        'NMDA': 'N-methyl-D-aspartate receptor',
+        'SSRI': 'Selective Serotonin Reuptake Inhibitor'
+    };
 
-    // Search substances
-    document.getElementById('substance-search').addEventListener('input', async (e) => {
-        const q = e.target.value.toLowerCase();
-        const dd = document.getElementById('search-dropdown');
-        if (q.length < 2) { dd.classList.add('hidden'); return; }
-        const r = await SmartCache.fetch('/substances');
-        const subs = await r.json();
-        const filtered = subs.filter(s => s.name.toLowerCase().includes(q)).slice(0, 8);
-        if (!filtered.length) { dd.classList.add('hidden'); return; }
-        dd.classList.remove('hidden');
-        dd.innerHTML = filtered.map(s => `
-            <div onclick="addSubstance(${s.id}, '${s.name}')" class="px-4 py-3 hover:bg-surface-container-highest cursor-pointer text-sm border-b border-outline-variant/30 flex justify-between items-center">
-                <span>${s.name}</span>
-                <span class="text-[10px] text-outline">${s.category.toUpperCase()}</span>
-            </div>
-        `).join('');
-    });
-
-    function addSubstance(id, name) {
-        if (selectedIds.includes(id)) return;
-        selectedIds.push(id);
-        const container = document.getElementById('chips-container');
-        const input = container.querySelector('input');
-        const chip = document.createElement('span');
-        chip.className = 'bg-secondary-container text-on-secondary-container px-2 py-1 flex items-center gap-1 rounded-sm text-sm';
-        chip.innerHTML = `${name} <span class="material-symbols-outlined text-xs cursor-pointer" onclick="removeSubstance(${id}, this)">close</span>`;
-        container.insertBefore(chip, input);
-        input.value = '';
-        document.getElementById('search-dropdown').classList.add('hidden');
-    }
-
-    function removeSubstance(id, el) {
-        selectedIds = selectedIds.filter(i => i !== id);
-        el.closest('span').remove();
-    }
-
-    async function runAnalysis() {
-        if (selectedIds.length < 2) { alert('Select at least two compounds to analyse interactions.'); return; }
-        document.getElementById('loading-state').classList.remove('hidden');
-
-        const r = await fetch('/analyze', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ substance_ids: selectedIds })
+    function wrapAbbreviations(text) {
+        let newText = text;
+        Object.keys(ABBREVIATIONS).forEach(key => {
+            const regex = new RegExp(`\\b${key}\\b`, 'g');
+            newText = newText.replace(regex, `<abbr title="${ABBREVIATIONS[key]}">${key}</abbr>`);
         });
-        const data = await r.json();
-        document.getElementById('loading-state').classList.add('hidden');
+        return newText;
+    }
 
-        const risk = data.overall_risk;
-        const label = risk > 0.6 ? 'HIGH RISK' : risk > 0.3 ? 'MODERATE RISK' : 'SAFE';
-        const badgeClass = risk > 0.6 ? 'bg-error-container text-on-error-container' : risk > 0.3 ? 'bg-amber-900/30 text-amber-400 border border-amber-800' : 'bg-green-900/30 text-green-400 border border-green-800';
-        const barColor = risk > 0.6 ? '#ffb4ab' : risk > 0.3 ? '#f2ca50' : '#81c784';
+    function switchTab(tab) {
+        document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.remove('tab-active'));
+        document.getElementById('tab-' + tab).classList.add('tab-active');
+        document.getElementById('interaction-panel').classList.add('hidden');
+        document.getElementById('single-panel').classList.add('hidden');
+        if (tab === 'interaction') document.getElementById('interaction-panel').classList.remove('hidden');
+        else document.getElementById('single-panel').classList.remove('hidden');
+    }
 
-        document.getElementById('risk-badge').className = `font-label-caps text-label-caps px-3 py-1 mb-2 inline-block ${badgeClass}`;
-        document.getElementById('risk-badge').textContent = risk > 0.6 ? 'CRITICAL INTERACTION' : risk > 0.3 ? 'MONITOR' : 'SAFE COMBINATION';
-        document.getElementById('risk-level').textContent = label;
-        document.getElementById('risk-level').style.color = barColor;
-        document.getElementById('risk-pct').textContent = `${(risk * 100).toFixed(0)}%`;
-        document.getElementById('risk-pct').style.color = barColor;
-        document.getElementById('prob-bar').style.width = `${risk * 100}%`;
-        document.getElementById('prob-bar').style.backgroundColor = barColor;
+    // Live Search Setup
+    function setupLiveSearch(inputId, suggestionsId, selectedId, hiddenId) {
+        const input = document.getElementById(inputId);
+        const suggestions = document.getElementById(suggestionsId);
+        const selected = document.getElementById(selectedId);
+        const hidden = document.getElementById(hiddenId);
 
-        if (data.interactions.length > 0) {
-            const i = data.interactions[0];
-            document.getElementById('result-description').textContent = i.description;
-            document.getElementById('mechanism-section').classList.remove('hidden');
-            document.getElementById('mechanism-text').textContent = i.mechanism;
-            if (i.mechanism_tags) {
-                document.getElementById('mechanism-tags').innerHTML = i.mechanism_tags.map(t =>
-                    `<span class="px-2 py-0.5 bg-surface-container-highest border border-outline-variant text-[10px] text-outline font-label-caps">${t}</span>`
-                ).join('');
-            }
-            if (i.confidence_breakdown) {
-                document.getElementById('confidence-bars').innerHTML = Object.entries(i.confidence_breakdown).map(([k,v]) => `
-                    <div>
-                        <div class="flex justify-between mb-1">
-                            <span class="text-[10px] text-outline font-label-caps">${k.replace('_',' ')}</span>
-                            <span class="text-[10px] text-primary font-label-caps">${(v*100).toFixed(0)}%</span>
-                        </div>
-                        <div class="w-full bg-surface-container h-1"><div class="h-full bg-primary-container" style="width:${v*100}%"></div></div>
+        input.addEventListener('input', async (e) => {
+            const q = e.target.value.trim();
+            if (q.length < 1) { suggestions.innerHTML = ''; suggestions.classList.add('hidden'); return; }
+
+            const res = await fetch(`/api/substances/search?q=${encodeURIComponent(q)}`);
+            const data = await res.json();
+            
+            if (data.length > 0) {
+                suggestions.innerHTML = data.map(s => `
+                    <div onclick="selectSubstance('${inputId}', '${suggestionsId}', '${selectedId}', '${hiddenId}', ${s.id}, '${s.name}')" 
+                         class="suggestion-item p-3 cursor-pointer border-b border-outline-variant/20 text-sm flex justify-between">
+                        <span>${s.name}</span>
+                        <span class="text-[9px] font-label-caps text-outline uppercase">${s.category}</span>
                     </div>
                 `).join('');
-            }
-            document.getElementById('clinical-directive').textContent = `"${data.insights[0] || 'Monitor patient closely for adverse reactions.'}"`;
-        }
-
-        // Init BioScope
-        initBioScope();
-
-        // Log to archive
-        archives.unshift({ pair: data.interactions.map(i => i.pair).flat().slice(0,2), risk: label });
-        updateArchives();
+                suggestions.classList.remove('hidden');
+            } else { suggestions.classList.add('hidden'); }
+        });
     }
 
-    function updateArchives() {
-        const el = document.getElementById('recent-archives');
-        el.innerHTML = archives.slice(0,3).map(a => `
-            <div class="relative">
-                <div class="absolute -left-[21px] top-1.5 w-2 h-2 rounded-full bg-primary-container"></div>
-                <p class="font-label-caps text-xs text-outline">${new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' })}</p>
-                <p class="font-h3 text-sm italic">${a.pair.join(' + ')}</p>
-                <p class="text-xs text-outline-variant">${a.risk} detected.</p>
+    function selectSubstance(inputId, suggestionsId, selectedId, hiddenId, id, name) {
+        document.getElementById(hiddenId).value = id;
+        document.getElementById(selectedId).querySelector('.name').innerText = name;
+        document.getElementById(selectedId).classList.remove('hidden');
+        document.getElementById(suggestionsId).classList.add('hidden');
+        document.getElementById(inputId).value = '';
+    }
+
+    setupLiveSearch('substance-1-search', 'substance-1-suggestions', 'substance-1-selected', 'substance-1-id');
+    setupLiveSearch('substance-2-search', 'substance-2-suggestions', 'substance-2-selected', 'substance-2-id');
+
+    async function runAnalysis() {
+        const id1 = document.getElementById('substance-1-id').value;
+        const id2 = document.getElementById('substance-2-id').value;
+        if (!id1 || !id2) { alert("Load two compounds into the model."); return; }
+
+        document.getElementById('empty-state').classList.add('hidden');
+        document.getElementById('results-content').classList.remove('hidden');
+        
+        const res = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                substance_ids: [parseInt(id1), parseInt(id2)],
+                patient_context: {
+                    age: document.getElementById('patient-age').value,
+                    weight: document.getElementById('patient-weight').value
+                }
+            })
+        });
+        const data = await res.json();
+        renderIntelligence(data);
+    }
+
+    function renderIntelligence(data) {
+        const risk = data.overall_risk;
+        const level = risk > 0.7 ? 'Critical' : risk > 0.4 ? 'Moderate' : 'Low Risk';
+        const color = risk > 0.7 ? '#ffb4ab' : risk > 0.4 ? '#f2ca50' : '#81c784';
+        
+        document.getElementById('risk-level').innerText = level;
+        document.getElementById('risk-level').style.color = color;
+        document.getElementById('risk-pct').innerText = (risk * 100).toFixed(0) + '%';
+        
+        document.getElementById('risk-badge').innerText = level;
+        document.getElementById('risk-badge').style.background = risk > 0.7 ? '#93000a' : risk > 0.4 ? '#3f465c' : '#1a1c1c';
+        
+        const details = document.getElementById('interaction-details');
+        details.innerHTML = data.interactions.map(i => `
+            <div class="space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="font-h2 text-2xl text-on-surface">${i.pair.join(' <span class="text-outline">×</span> ')}</h2>
+                    <span class="text-[9px] font-label-caps text-outline border border-outline-variant px-2 py-1 uppercase">Evidence: ${i.evidence_level}</span>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <div>
+                        <h4 class="text-[10px] font-label-caps text-primary mb-4 uppercase tracking-[0.2em]">Clinical Reasoning Chain</h4>
+                        <div class="space-y-2">
+                            ${i.reasoning_chain.map(step => `
+                                <div class="reasoning-step">
+                                    <p class="text-sm font-serif italic text-on-surface-variant">${wrapAbbreviations(step)}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="bg-surface-container-high p-6 border border-outline-variant/30 rounded">
+                            <h4 class="text-[10px] font-label-caps text-outline mb-4 uppercase tracking-[0.2em]">Summary Insight</h4>
+                            <p class="text-sm text-on-surface font-serif leading-relaxed mb-4">${wrapAbbreviations(i.description)}</p>
+                            <div class="flex justify-between text-[10px] font-label-caps text-outline pt-4 border-t border-outline-variant/20">
+                                <span>RELEVANCE: 100%</span>
+                                <span>MATCH CONFIDENCE: ${(i.confidence * 100).toFixed(0)}%</span>
+                            </div>
+                        </div>
+
+                        ${i.ai_explanation ? `
+                            <div class="bg-primary/5 p-6 border border-primary/20 rounded">
+                                <div class="flex items-center gap-2 mb-4">
+                                    <span class="material-symbols-outlined text-primary text-sm">smart_toy</span>
+                                    <h4 class="text-[10px] font-label-caps text-primary uppercase tracking-[0.2em]">Groq AI Assistant</h4>
+                                </div>
+                                <div class="text-[13px] text-on-surface-variant font-serif leading-relaxed whitespace-pre-wrap">${i.ai_explanation}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
             </div>
-        `).join('');
-    }
-
-    async function showHeatmap() {
-        const modal = document.getElementById('heatmap-modal');
-        modal.style.display = 'flex';
-        setTimeout(() => modal.style.opacity = '1', 10);
-        const container = document.getElementById('heatmap-container');
-        if (container.innerHTML.trim()) return;
-        container.innerHTML = '<div class="text-center p-10"><span class="material-symbols-outlined animate-spin text-4xl text-primary">autorenew</span></div>';
-        const r = await fetch('/api/heatmap');
-        const data = await r.json();
-        const N = data.substances.length;
-        container.style.gridTemplateColumns = `120px repeat(${N}, minmax(36px, 1fr))`;
-        let html = '<div></div>';
-        for (const name of data.substances) html += `<div class="text-[#888] text-[9px] uppercase tracking-widest h-24 flex items-end justify-center pb-2" style="writing-mode:vertical-rl;transform:rotate(180deg)">${name}</div>`;
-        for (let i = 0; i < N; i++) {
-            html += `<div class="text-[#888] text-[9px] uppercase tracking-widest flex items-center justify-end pr-2 h-9">${data.substances[i]}</div>`;
-            for (let j = 0; j < N; j++) {
-                const cell = data.matrix[i][j];
-                let bg = i === j ? '#0d0e0f' : cell.severity === 'high' || cell.severity === 'critical' ? '#ffb4ab33' : cell.severity === 'moderate' ? '#f2ca5033' : cell.severity === 'low' ? '#81c78433' : '#1e2020';
-                const border = i === j ? '#1e2020' : cell.risk > 0 ? '#4d4635' : '#1e2020';
-                html += `<div class="h-9 border cursor-pointer hover:scale-110 transition-transform group relative" style="background:${bg};border-color:${border}">
-                    ${i !== j ? `<div class="absolute hidden group-hover:block bg-surface-container-highest border border-outline text-white text-xs p-2 z-50 whitespace-nowrap -top-10 left-1/2 -translate-x-1/2 pointer-events-none">
-                        ${data.substances[i]} + ${data.substances[j]}<br><span class="text-outline">${(cell.risk*100).toFixed(0)}% risk</span>
-                    </div>` : ''}
-                </div>`;
-            }
-        }
-        container.innerHTML = html;
-    }
-
-    function closeHeatmap() {
-        const modal = document.getElementById('heatmap-modal');
-        modal.style.opacity = '0';
-        setTimeout(() => modal.style.display = 'none', 300);
+        `).join('<div class="h-px bg-outline-variant/30 my-8"></div>');
     }
 </script>
 {% endblock %}

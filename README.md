@@ -136,4 +136,4 @@ See `docs/ASSETS.md` for the full asset checklist.
 
 ## License
 
-Research use only. © 1892–2026 Apothecary Core.
+Research use only. © 2005–2026 Apothecary Core.

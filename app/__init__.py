@@ -5,7 +5,10 @@ from flask_login import LoginManager
 from flask_caching import Cache
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+from dotenv import load_dotenv
 from app.models.models import db, User
+
+load_dotenv() # Load variables from .env
 
 cache = Cache()
 limiter = Limiter(key_func=get_remote_address, default_limits=["200 per day", "50 per hour"])
@@ -42,7 +45,7 @@ def create_app():
     app.register_blueprint(auth_blueprint)
 
     from app.routes.api import api as api_blueprint
-    app.register_blueprint(api_blueprint)
+    app.register_blueprint(api_blueprint, url_prefix='/api')
 
     from app.routes.scholars import scholars_bp
     app.register_blueprint(scholars_bp)

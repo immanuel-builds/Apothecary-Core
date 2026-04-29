@@ -1,215 +1,169 @@
 {% extends "base.html" %}
-{% block title %}Apothecary Core - Learn{% endblock %}
-
-{% block head %}
-<style>
-    .parchment-overlay { background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); opacity:0.02; pointer-events:none; }
-    .ledger-line::before { content:''; position:absolute; left:0; top:0; bottom:0; width:1px; background:#4d4635; }
-    .expand-section { max-height:0; overflow:hidden; transition:max-height 0.4s ease; }
-    .expand-section.open { max-height:600px; }
-</style>
-{% endblock %}
+{% block title %}Apothecary Core - Scholarly Library{% endblock %}
 
 {% block content %}
-<div class="relative">
-<div class="parchment-overlay fixed inset-0 z-0 pointer-events-none"></div>
+<div class="pt-8 pb-16 px-gutter max-w-container-max mx-auto relative">
+    <div class="parchment-overlay fixed inset-0 z-0 pointer-events-none"></div>
 
-<div class="pt-16 pb-24 px-gutter max-w-container-max mx-auto relative z-10">
+    <div class="max-w-4xl mx-auto mb-12 text-center relative z-10">
+        <h1 class="font-h1 text-h1 text-on-background mb-4">Scholarly Library</h1>
+        <p class="font-body-lg text-body-lg text-on-surface-variant italic">Explore the vast archive of pharmacological compounds, historical scholars, and clinical conditions.</p>
+        
+        <div class="mt-8 space-y-4">
+            <!-- Search & Basic Filter -->
+            <div class="flex gap-2 max-w-2xl mx-auto">
+                <input type="text" id="learn-search" placeholder="Search archive..." 
+                       class="flex-1 bg-surface-container border border-outline-variant p-3 text-on-surface outline-none focus:border-primary">
+                <button onclick="loadArticles()" class="bg-primary-container text-on-primary-container px-8 hover:brightness-110">SEARCH</button>
+            </div>
 
-    <!-- Scholarly Header -->
-    <div class="max-w-3xl mx-auto mb-stack-lg text-center">
-        <span class="font-label-caps text-label-caps text-primary mb-unit block">Module IV • Advanced Pharmacokinetics</span>
-        <h1 class="font-h1 text-h1 text-on-background mb-stack-sm">The Metabolic Pathways of Alkaloid Derivatives</h1>
-        <p class="font-body-lg text-body-lg text-on-surface-variant italic">A comprehensive study of enzymatic oxidation in historical and contemporary pharmaceutical compounds.</p>
+            <!-- Advanced Filters -->
+            <div class="flex flex-wrap justify-center gap-4 text-xs font-label-caps">
+                <div class="flex items-center gap-2">
+                    <span class="text-outline">CATEGORY:</span>
+                    <select id="learn-category" onchange="loadArticles()" class="bg-surface-container-low border border-outline-variant px-3 py-1 outline-none">
+                        <option value="">All Archives</option>
+                        <option value="compound">Compounds</option>
+                        <option value="chemical">Chemicals</option>
+                        <option value="drug">Drugs</option>
+                        <option value="toxin">Toxins</option>
+                        <option value="poison">Poisons</option>
+                        <option value="antibacterial">Antibacterials</option>
+                        <option value="antioxidant">Antioxidants</option>
+                        <option value="antivirus">Antivirals</option>
+                        <option value="vaccine">Vaccines</option>
+                        <option value="scholar">Scholars</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-outline">SORT BY:</span>
+                    <select id="learn-sort" onchange="loadArticles()" class="bg-surface-container-low border border-outline-variant px-3 py-1 outline-none">
+                        <option value="name">Name (A-Z)</option>
+                        <option value="toxicity">Toxicity (High-Low)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="max-w-3xl mx-auto space-y-stack-lg">
-
-        <!-- Introduction -->
-        <section>
-            <p class="font-body-lg text-body-lg leading-relaxed mb-stack-md text-on-surface">
-                The resolution of alkaloid structures requires an intimate understanding of the <span class="text-primary-container font-medium border-b border-primary-container/30">Cytochrome P450</span> monooxygenase system. In the context of early apothecary practice, these transformations were observed but seldom quantified at the molecular level. Modern computational modeling allows us to revisit these historical ledger entries with clinical precision.
-            </p>
-            <div class="bg-surface-container-low border border-outline-variant p-stack-md rounded-lg relative overflow-hidden group">
-                <div class="absolute top-0 right-0 p-stack-sm opacity-20">
-                    <span class="material-symbols-outlined text-4xl">experiment</span>
-                </div>
-                <h3 class="font-h3 text-h3 text-primary mb-stack-sm">Historical Context</h3>
-                <p class="font-body-md text-body-md text-on-surface-variant italic">
-                    "The extract of Atropa was noted to lose its potency if left in copper vessels, a phenomenon we now recognize as catalyzed oxidation..." — Dr. Elias Thorne, 1884.
-                </p>
-            </div>
-        </section>
-
-        <!-- Expandable Sections -->
-        <section class="space-y-stack-sm">
-            <div class="bg-surface-container border border-outline-variant rounded-lg overflow-hidden transition-all duration-300">
-                <button onclick="toggleSection(this)" class="w-full flex items-center justify-between p-stack-md hover:bg-surface-container-high transition-colors">
-                    <div class="flex items-center gap-stack-md">
-                        <span class="material-symbols-outlined text-primary">hub</span>
-                        <span class="font-h3 text-h3">Primary Oxidation Pathway</span>
-                    </div>
-                    <span class="material-symbols-outlined transform transition-transform rotate-180">expand_more</span>
-                </button>
-                <div class="expand-section open">
-                    <div class="p-stack-md pt-0 border-t border-outline-variant/30 ledger-line relative pl-12 ml-4 mb-4">
-                        <div class="space-y-stack-md mt-4">
-                            <p class="font-body-md text-body-md text-on-surface">
-                                The pathway initiates with the hydroxylation of the carbon-12 position. This creates a highly reactive intermediate that serves as a precursor for the subsequent esterification steps.
-                            </p>
-                            <div class="bg-surface-container-highest rounded-lg p-stack-md border border-outline-variant aspect-video flex flex-col items-center justify-center relative overflow-hidden">
-                                <div class="w-full h-full flex items-center justify-center">
-                                    <div class="text-center">
-                                        <span class="material-symbols-outlined text-6xl text-primary/30 mb-4">hub</span>
-                                        <p class="text-outline text-xs font-label-caps">FIG 1.2: Carbon-12 Hydroxylation Transition State</p>
-                                        <p class="text-on-surface-variant text-sm mt-2 italic">C₂₁H₃₂O₅ → C₂₁H₃₂O₆ (Hydroxylation)</p>
-                                    </div>
-                                </div>
-                                <div class="absolute bottom-4 left-4 right-4 bg-surface-container-lowest/80 backdrop-blur-md p-stack-sm border border-outline-variant/30 rounded">
-                                    <p class="font-label-caps text-[10px] text-primary">FIG 1.2: Carbon-12 Hydroxylation Transition State</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-surface-container border border-outline-variant rounded-lg overflow-hidden transition-all duration-300 opacity-80 hover:opacity-100">
-                <button onclick="toggleSection(this)" class="w-full flex items-center justify-between p-stack-md hover:bg-surface-container-high transition-colors">
-                    <div class="flex items-center gap-stack-md">
-                        <span class="material-symbols-outlined text-outline">rebase_edit</span>
-                        <span class="font-h3 text-h3">Secondary Demethylation</span>
-                    </div>
-                    <span class="material-symbols-outlined transition-transform">expand_more</span>
-                </button>
-                <div class="expand-section">
-                    <div class="p-stack-md border-t border-outline-variant/30">
-                        <p class="font-body-md text-body-md text-on-surface">N-demethylation mediated by CYP3A4 removes the methyl group at nitrogen, increasing polarity and promoting renal clearance. This mechanism is particularly relevant in opioid metabolism where nor-metabolites exhibit altered receptor binding.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-surface-container border border-outline-variant rounded-lg overflow-hidden transition-all duration-300 opacity-80 hover:opacity-100">
-                <button onclick="toggleSection(this)" class="w-full flex items-center justify-between p-stack-md hover:bg-surface-container-high transition-colors">
-                    <div class="flex items-center gap-stack-md">
-                        <span class="material-symbols-outlined text-outline">biotech</span>
-                        <span class="font-h3 text-h3">Glucuronidation & Conjugation</span>
-                    </div>
-                    <span class="material-symbols-outlined transition-transform">expand_more</span>
-                </button>
-                <div class="expand-section">
-                    <div class="p-stack-md border-t border-outline-variant/30">
-                        <p class="font-body-md text-body-md text-on-surface">Phase II conjugation via UDP-glucuronosyltransferase (UGT) enzymes attaches glucuronic acid to the substrate, rendering the compound water-soluble for biliary or renal excretion. This constitutes the terminal step in most botanical compound detoxification.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Bento Detail -->
-        <section class="grid grid-cols-1 md:grid-cols-2 gap-stack-md">
-            <div class="bg-surface-container border border-outline-variant p-stack-md rounded-lg">
-                <div class="flex items-center gap-stack-sm mb-stack-md">
-                    <span class="material-symbols-outlined text-primary-container">menu_book</span>
-                    <h4 class="font-label-caps text-label-caps text-on-surface-variant">Key Terminology</h4>
-                </div>
-                <ul class="space-y-stack-sm">
-                    <li class="flex flex-col border-b border-outline-variant/20 pb-2">
-                        <span class="font-serif text-primary">Bioavailability</span>
-                        <span class="font-body-md text-sm text-on-surface-variant">The fraction of an administered dose of unchanged drug that reaches the systemic circulation.</span>
-                    </li>
-                    <li class="flex flex-col border-b border-outline-variant/20 pb-2">
-                        <span class="font-serif text-primary">Pharmacophore</span>
-                        <span class="font-body-md text-sm text-on-surface-variant">The ensemble of steric and electronic features that ensure optimal supramolecular interactions with a biological target.</span>
-                    </li>
-                    <li class="flex flex-col">
-                        <span class="font-serif text-primary">Half-Life (t½)</span>
-                        <span class="font-body-md text-sm text-on-surface-variant">The time required for the concentration of a substance to reduce to half its initial value in vivo.</span>
-                    </li>
-                </ul>
-            </div>
-            <div class="bg-surface-container border border-outline-variant p-stack-md rounded-lg relative">
-                <div class="absolute inset-0 bg-gradient-to-br from-primary-container/5 to-transparent pointer-events-none"></div>
-                <div class="flex items-center gap-stack-sm mb-stack-md">
-                    <span class="material-symbols-outlined text-primary-container">quiz</span>
-                    <h4 class="font-label-caps text-label-caps text-on-surface-variant">Knowledge Check</h4>
-                </div>
-                <p class="font-h3 text-h3 mb-stack-md">How does pH affect alkaloid solubility in cellular matrices?</p>
-                <button onclick="toggleAnswer(this)" class="w-full bg-primary-container text-on-primary-container py-stack-sm rounded-lg font-label-caps hover:brightness-110 transition-all duration-300">
-                    Reveal Explanation
-                </button>
-                <div id="answer-text" class="hidden mt-4 p-3 bg-surface-container-high border border-outline-variant rounded text-sm text-on-surface-variant italic">
-                    At lower pH (acidic), alkaloids are protonated and water-soluble, preventing membrane penetration. At higher pH (basic), they become lipophilic and can cross lipid bilayers — this underpins targeted drug delivery at physiological pH 7.4.
-                </div>
-            </div>
-        </section>
-
-        <!-- Scholars Section -->
-        <section class="pt-stack-lg border-t border-outline-variant/30">
-            <h2 class="font-h2 text-h2 text-on-background mb-stack-md">Scholars of the Archive</h2>
-            <div class="space-y-stack-sm" id="scholars-list">
-                <div class="text-outline text-sm italic">Loading archive scholars...</div>
-            </div>
-        </section>
-
-        <!-- Research Observations -->
-        <section class="pt-stack-lg border-t border-outline-variant/30">
-            <h2 class="font-h2 text-h2 text-on-background mb-stack-md">Recent Research Observations</h2>
-            <div class="space-y-stack-sm">
-                <div class="flex items-start gap-gutter p-stack-md border border-outline-variant/20 hover:border-primary-container/50 transition-all group">
-                    <span class="font-label-caps text-outline pt-1 shrink-0">MAY 12</span>
-                    <div class="ledger-line relative pl-gutter">
-                        <h5 class="font-serif text-lg text-primary group-hover:text-primary-fixed transition-colors">Digitalis Purpurea Synthesis</h5>
-                        <p class="font-body-md text-on-surface-variant text-sm mt-2">Observation of cardiac glycoside isolation through multi-stage filtration. Results pending molecular docking analysis.</p>
-                    </div>
-                </div>
-                <div class="flex items-start gap-gutter p-stack-md border border-outline-variant/20 hover:border-primary-container/50 transition-all group">
-                    <span class="font-label-caps text-outline pt-1 shrink-0">APR 29</span>
-                    <div class="ledger-line relative pl-gutter">
-                        <h5 class="font-serif text-lg text-primary group-hover:text-primary-fixed transition-colors">Tryptamine Derivatives</h5>
-                        <p class="font-body-md text-on-surface-variant text-sm mt-2">Stability test under varying thermal conditions (20°C - 85°C). Marked degradation noted above 72°C.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+    <div id="articles-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">
+        <!-- Articles loaded here -->
+    </div>
+    
+    <div id="no-results" class="hidden text-center py-20 opacity-50 relative z-10">
+        <span class="material-symbols-outlined text-6xl mb-4">search_off</span>
+        <h3 class="font-h3 text-h3 text-outline">No records found matching your criteria.</h3>
     </div>
 </div>
+
+<!-- Modal for full reading -->
+<div id="article-modal" class="fixed inset-0 bg-black/95 z-[100] hidden flex items-center justify-center p-8 overflow-y-auto">
+    <div class="bg-surface-container border border-outline-variant max-w-4xl w-full p-12 relative shadow-2xl">
+        <button onclick="closeModal()" class="absolute top-4 right-4 text-outline hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-3xl">close</span>
+        </button>
+        <div id="modal-content" class="space-y-8">
+            <!-- Content -->
+        </div>
+    </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-    function toggleSection(btn) {
-        const section = btn.nextElementSibling;
-        const icon = btn.querySelector('.material-symbols-outlined:last-child');
-        section.classList.toggle('open');
-        icon.style.transform = section.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0)';
-    }
-
-    function toggleAnswer(btn) {
-        const a = document.getElementById('answer-text');
-        a.classList.toggle('hidden');
-        btn.textContent = a.classList.contains('hidden') ? 'Reveal Explanation' : 'Hide Explanation';
-    }
-
-    document.addEventListener('DOMContentLoaded', async () => {
-        try {
-            const r = await fetch('/api/scholars');
-            const scholars = await r.json();
-            const el = document.getElementById('scholars-list');
-            if (!scholars.length) { el.innerHTML = '<p class="text-outline text-sm italic">No scholars in the archive yet.</p>'; return; }
-            el.innerHTML = scholars.slice(0, 4).map(s => `
-                <div class="flex items-start gap-gutter p-stack-md border border-outline-variant/20 hover:border-primary-container/50 transition-all group">
-                    <div class="shrink-0 w-10 h-10 bg-secondary-container flex items-center justify-center rounded-full">
-                        <span class="material-symbols-outlined text-on-secondary-container text-sm">person</span>
-                    </div>
-                    <div>
-                        <h5 class="font-serif text-lg text-primary group-hover:text-primary-fixed transition-colors">${s.name}</h5>
-                        <p class="text-xs text-outline font-label-caps">${s.field} · ${s.era}</p>
-                        <p class="font-body-md text-on-surface-variant text-sm mt-2">${s.summary || ''}</p>
-                    </div>
+    async function loadArticles() {
+        const q = document.getElementById('learn-search').value;
+        const cat = document.getElementById('learn-category').value;
+        const sort = document.getElementById('learn-sort').value;
+        
+        const res = await fetch(`/api/learn/articles?q=${encodeURIComponent(q)}&category=${cat}&sort=${sort}`);
+        const articles = await res.json();
+        
+        const container = document.getElementById('articles-container');
+        const empty = document.getElementById('no-results');
+        
+        if (articles.length === 0) {
+            container.innerHTML = '';
+            empty.classList.remove('hidden');
+            return;
+        }
+        
+        empty.classList.add('hidden');
+        container.innerHTML = articles.map(a => `
+            <div onclick='openArticle(${JSON.stringify(a).replace(/'/g, "&apos;")})' class="bg-surface-container-low border border-outline-variant p-6 hover:border-primary-container hover:-translate-y-1 cursor-pointer transition-all flex flex-col group relative overflow-hidden">
+                <div class="parchment-overlay absolute inset-0 opacity-0 group-hover:opacity-5 transition-opacity"></div>
+                <div class="flex justify-between items-start mb-4 relative z-10">
+                    <span class="text-[9px] font-label-caps text-primary uppercase tracking-[0.2em] bg-primary/10 px-2 py-0.5">${a.type}</span>
+                    ${a.toxicity ? `<span class="text-[9px] font-label-caps ${a.toxicity > 7 ? 'text-error' : 'text-outline'} uppercase tracking-[0.1em]">Tox: ${a.toxicity}/10</span>` : ''}
                 </div>
-            `).join('');
-        } catch(e) { console.error(e); }
-    });
+                <h3 class="font-h3 text-xl text-on-surface mb-2 group-hover:text-primary transition-colors relative z-10">${a.title}</h3>
+                <p class="text-[11px] text-outline italic mb-4 font-serif relative z-10">${a.subtitle}</p>
+                <p class="text-sm text-on-surface-variant line-clamp-3 font-serif leading-relaxed relative z-10">${a.body}</p>
+                <div class="mt-auto pt-6 flex gap-2 relative z-10">
+                    ${a.tags.slice(0,3).map(t => `<span class="bg-surface-container-highest px-2 py-0.5 text-[9px] text-outline border border-outline-variant/30 uppercase tracking-tighter">${t}</span>`).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openArticle(a) {
+        const modal = document.getElementById('article-modal');
+        const content = document.getElementById('modal-content');
+        
+        content.innerHTML = `
+            <div class="border-b border-outline-variant pb-6 mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-xs font-label-caps text-primary uppercase tracking-widest">${a.type} dossier</span>
+                    ${a.toxicity ? `<span class="bg-error-container text-on-error-container px-3 py-1 text-xs font-label-caps">TOXICITY LEVEL: ${a.toxicity}/10</span>` : ''}
+                </div>
+                <h2 class="font-h2 text-5xl text-on-surface">${a.title}</h2>
+                <p class="text-on-surface-variant italic mt-2 text-lg font-serif">"${a.subtitle}"</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div class="md:col-span-2 font-serif leading-relaxed text-on-surface space-y-6 text-lg">
+                    <p>${a.body}</p>
+                    ${a.mechanism ? `
+                        <div class="bg-surface-container-high p-8 border-l-4 border-primary relative">
+                            <div class="parchment-overlay absolute inset-0"></div>
+                            <h4 class="font-label-caps text-xs text-primary mb-4 uppercase tracking-widest">${a.type === 'substance' ? 'Molecular Interaction Pathway' : 'Scientific Legacy'}</h4>
+                            <p class="italic text-on-surface relative z-10">${a.mechanism}</p>
+                        </div>
+                    ` : ''}
+                </div>
+                
+                <div class="space-y-8">
+                    <div class="bg-surface-container-low border border-outline-variant p-6">
+                        <h4 class="font-label-caps text-xs text-outline mb-4 uppercase">Classification Tags</h4>
+                        <div class="flex flex-wrap gap-2">
+                            ${a.tags.map(t => `<span class="bg-surface-container-highest px-3 py-1 text-xs border border-outline-variant/30">${t}</span>`).join('')}
+                        </div>
+                    </div>
+                    
+                    ${a.type === 'substance' ? `
+                        <div class="space-y-4">
+                            <button onclick="window.location='/analyzer'" class="w-full bg-primary-container text-on-primary-container py-3 font-label-caps text-label-caps hover:brightness-110 flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined">science</span>
+                                ANALYZE SYNERGIES
+                            </button>
+                            <button onclick="window.location='/simulation'" class="w-full border border-outline-variant text-on-surface py-3 font-label-caps text-label-caps hover:bg-surface-container-high transition-all">
+                                PK SIMULATION
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+        
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        document.getElementById('article-modal').classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    window.onload = loadArticles;
 </script>
 {% endblock %}
