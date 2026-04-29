@@ -2,19 +2,31 @@
 {% block title %}Apothecary Core - Scholar's Journal{% endblock %}
 
 {% block content %}
-<div class="max-w-screen-2xl mx-auto px-8 py-8">
-    <div class="mb-10">
-        <h1 class="serif text-4xl mt-3">Scholar's Journal</h1>
+<div class="pt-8 pb-16 px-gutter max-w-container-max mx-auto relative">
+    <div class="parchment-overlay fixed inset-0 z-0 pointer-events-none"></div>
+
+    <div class="max-w-4xl mx-auto mb-12 text-center relative z-10">
+        <h1 class="font-h1 text-h1 text-on-background mb-4">Scholar's Journal</h1>
+        <p class="font-body-lg text-body-lg text-on-surface-variant italic">A chronological ledger of pharmacological inquiries and clinical derivations.</p>
     </div>
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-8 space-y-6">
-            <h3 class="serif text-2xl text-[#d4af37] mb-6">Recent Inquiries</h3>
-            <div id="journal-feed" class="space-y-4"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 relative z-10">
+        <!-- Main Feed -->
+        <div class="lg:col-span-8 space-y-8">
+            <h3 class="font-label-caps text-label-caps text-primary uppercase tracking-[0.3em] mb-6">Recent Ledger Entries</h3>
+            <div id="journal-feed" class="space-y-4">
+                <!-- Entries loaded here -->
+            </div>
         </div>
-        <div class="lg:col-span-4 space-y-8">
-            <div class="card p-8 sticky top-8">
-                <h3 class="serif text-xl mb-6 text-[#d4af37]">Suggested Studies</h3>
-                <div id="recommendations-list" class="space-y-4"></div>
+
+        <!-- Sidebar -->
+        <div class="lg:col-span-4 space-y-12">
+            <div class="bg-surface-container border border-outline-variant p-8 sticky top-8">
+                <h3 class="font-h3 text-xl text-primary-container mb-6">Suggested Studies</h3>
+                <p class="text-xs text-outline italic mb-8">Personalized research pathways derived from your activity ledger.</p>
+                <div id="recommendations-list" class="space-y-4">
+                    <!-- Recommendations loaded here -->
+                </div>
             </div>
         </div>
     </div>
@@ -24,21 +36,41 @@
 {% block scripts %}
 <script>
     document.addEventListener("DOMContentLoaded", async () => {
+        // Load Journal Entries
         const resJ = await fetch('/api/journal');
         const entries = await resJ.json();
-        document.getElementById('journal-feed').innerHTML = entries.map(e => `
-            <div class="bg-surface-container border border-outline-variant p-6">
-                <h4 class="uppercase text-xs text-outline mb-2">${e.action_type}</h4>
-                <p class="text-on-surface">${e.details}</p>
-            </div>
-        `).join('');
+        const feed = document.getElementById('journal-feed');
+        
+        if (entries.length === 0) {
+            feed.innerHTML = `
+                <div class="text-center py-20 opacity-30">
+                    <span class="material-symbols-outlined text-6xl mb-4">history_edu</span>
+                    <p class="font-serif">The ledger remains empty. Begin your research to populate the archive.</p>
+                </div>
+            `;
+        } else {
+            feed.innerHTML = entries.map(e => `
+                <div class="group bg-surface-container-low border border-outline-variant p-8 hover:border-primary-container transition-all relative overflow-hidden">
+                    <div class="parchment-overlay absolute inset-0 opacity-0 group-hover:opacity-5 transition-opacity"></div>
+                    <div class="flex justify-between items-start mb-4 relative z-10">
+                        <span class="text-[10px] font-label-caps text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5">${e.action_type}</span>
+                        <span class="text-[10px] font-label-caps text-outline uppercase tracking-tighter">${new Date(e.timestamp).toLocaleString()}</span>
+                    </div>
+                    <p class="font-serif text-lg text-on-surface leading-relaxed relative z-10">${e.details}</p>
+                    <div class="mt-6 flex gap-2 relative z-10">
+                        ${(e.tags || 'safety').split(',').map(t => `<span class="text-[9px] font-label-caps text-outline-variant uppercase border border-outline-variant/30 px-2 py-0.5">#${t.trim()}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
 
+        // Load Recommendations
         const resR = await fetch('/api/recommendations');
         const items = await resR.json();
         document.getElementById('recommendations-list').innerHTML = items.map(item => `
-            <div class="p-4 border border-[#333] rounded hover:border-[#d4af37]">
-                <h4 class="text-[#e0e0e0] font-bold">${item.name}</h4>
-                <p class="text-xs text-[#888] mt-1">${item.reason}</p>
+            <div onclick="window.location='/analyzer'" class="p-4 bg-surface-container-lowest border border-outline-variant hover:border-primary-container transition-all cursor-pointer group">
+                <h4 class="text-on-surface font-h3 text-sm group-hover:text-primary transition-colors">${item.name}</h4>
+                <p class="text-[11px] text-outline italic mt-1 font-serif">${item.reason}</p>
             </div>
         `).join('');
     });

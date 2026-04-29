@@ -158,6 +158,19 @@ def get_bioscope_graph():
                 links.append({'source': mid, 'target': oid, 'type': 'affects'})
     return jsonify({'nodes': nodes, 'links': links})
 
+@api.route('/journal', methods=['GET'])
+@login_required
+def get_journal():
+    from app.models.models import Journal
+    entries = Journal.query.filter_by(user_id=current_user.id).order_by(Journal.timestamp.desc()).all()
+    return jsonify([{
+        'id': e.id,
+        'action_type': e.action_type,
+        'details': e.details,
+        'timestamp': e.timestamp.isoformat(),
+        'tags': e.tags
+    } for e in entries])
+
 # ─── HEATMAP ───────────────────────────────────────────────────────────────────
 
 @api.route('/heatmap', methods=['GET'])
